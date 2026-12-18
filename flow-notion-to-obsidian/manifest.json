@@ -1,0 +1,66 @@
+{
+  "name": "flow-notion-to-obsidian",
+  "version": "0.0.4",
+  "releaseDate": "2026-12-18",
+  "targetVaultVersion": "1.0.40+",
+  "notionApiVersion": "2026-12-01",
+  "minNodeMajor": 18,
+  "entrypoint": "scripts/migrate.mjs",
+  "skillDoc": "SKILL.md",
+  "updateSource": {
+    "provider": "skillhub",
+    "slug": "flow-notion-to-obsidian",
+    "note": "在 WorkBuddy 左侧「专家·技能·连接器」→ 顶部「技能」→ 右上角「已安装」或 SkillHub 客户端中一键更新。"
+  },
+  "runtimeFileCount": 12,
+  "files": {
+    "README.md": {
+      "sha256": "4e5482630ea956269bce42bf28947a82c02139c11c535ba6e481f62f5a9ad6ac",
+      "bytes": 10703
+    },
+    "SKILL.md": {
+      "sha256": "baa65bfb336ec0b5bcd58e8f002f0ca156cec9fddac3270ea8efdaa5287762f9",
+      "bytes": 9765
+    },
+    "references/flow-notion-architecture-guide.md": {
+      "sha256": "b352ac7845c8f4e01aa2799b2e8742a6248512f7df3e7ece66281d8d1e5739ae",
+      "bytes": 5364
+    },
+    "references/notion-schema-baseline.json": {
+      "sha256": "f589067bade7a4758d9970a96b26145e8f874bd5d239efed51cb1267b1f6c565",
+      "bytes": 77936
+    },
+    "references/obsidian-1-0-40-contract.md": {
+      "sha256": "b37cabe99eece274b5f7a23948be4454c4d7ea086033c3ab01d0d3f8ebcd2d2b",
+      "bytes": 5539
+    },
+    "references/preflight-cards-and-setup.md": {
+      "sha256": "11e746289f7e6d08172477ad3a87e0671788300c36d7b195d3141815be164861",
+      "bytes": 23207
+    },
+    "scripts/lib/asset-pipeline.mjs": {
+      "sha256": "cb75989555a27b2112e7fcc3e37ccf8e9afba318899871c0d95c6746f0437f8d",
+      "bytes": 32242
+    },
+    "scripts/lib/ast-renderer.mjs": {
+      "sha256": "6f068acc8e22573fbd9f40af4592056177db5cbf8ad11ac8407c6c341f61b831",
+      "bytes": 54635
+    },
+    "scripts/lib/http-client.mjs": {
+      "sha256": "14c6e6119c80da355b2e3bd9fe1d09546a46bcd6051350bde5e5f83b949ef1d4",
+      "bytes": 31018
+    },
+    "scripts/lib/schema-engine.mjs": {
+      "sha256": "6eb971599113e408a93774261c27bc6127ebaa1e1ed401295b670bf2f9e9fcfc",
+      "bytes": 44731
+    },
+    "scripts/lib/verify-v3.mjs": {
+      "sha256": "6bd3d935ab28a53290d97e12b1643a0aa54012d5840beb6c354636dfa80930ea",
+      "bytes": 59997
+    },
+    "scripts/migrate.mjs": {
+      "sha256": "9eb82b7d9eee778a1583e0e9917cf920eb92da28a99b29ba1c95044d125e2d4f",
+      "bytes": 320046
+    }
+  }
+}

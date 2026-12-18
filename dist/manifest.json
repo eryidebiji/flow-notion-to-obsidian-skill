@@ -1,0 +1,31 @@
+{
+  "skill_name": "flow-notion-to-obsidian",
+  "display_name": "FLO.W Notion 迁移助手",
+  "version": "0.0.4",
+  "updated_at": "2026-12-18T14:51:26+08:00",
+  "summary": "FLO.W Notion 迁移助手 v0.0.4（GitHub 与 SkillHub 双渠道统一对齐，只读迁移至 FLO.W Obsidian 1.0.40+，支持搬前逐卡确认、非空库保护、断点续跑、历史时间恢复、三态体检与脱敏 Issue 反馈）",
+  "content_hash": "e3b6c0a89ab91373",
+  "update_source": {
+    "provider": "github",
+    "repo": "eryidebiji/flow-notion-to-obsidian-skill",
+    "branch": "main",
+    "manifest_url": "https://github.com/eryidebiji/flow-notion-to-obsidian-skill/releases/latest/download/manifest.json",
+    "manifest_urls": [
+      "https://github.com/eryidebiji/flow-notion-to-obsidian-skill/releases/latest/download/manifest.json",
+      "https://raw.githubusercontent.com/eryidebiji/flow-notion-to-obsidian-skill/main/dist/manifest.json"
+    ],
+    "release_zip_url": "https://github.com/eryidebiji/flow-notion-to-obsidian-skill/releases/latest/download/flow-notion-to-obsidian.zip",
+    "release_zip_urls": [
+      "https://github.com/eryidebiji/flow-notion-to-obsidian-skill/releases/latest/download/flow-notion-to-obsidian.zip"
+    ],
+    "remote_enabled": true
+  },
+  "skillhub_url": "https://www.skillhub.cn/skills/user_331505be/flow-notion-to-obsidian",
+  "feedback_source": {
+    "github_repo": "eryidebiji/flow-core-issues",
+    "github_issues_enabled": true,
+    "title_prefix": "[迁移]"
+  },
+  "zip_sha256": "782ce4142cf040616b17eaa1e2b26615e2e686d4ac8b776752fa1bc8f5765d52",
+  "zip_bytes": 185433
+}

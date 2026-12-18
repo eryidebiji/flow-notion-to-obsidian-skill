@@ -1,0 +1,3002 @@
+{
+  "version": "1.0.40-baseline-v2",
+  "summary": {
+    "total": 36,
+    "migratable": 12,
+    "skipped": 24,
+    "skippedBreakdown": {
+      "life": 14,
+      "report": 9,
+      "pomodoro": 1
+    }
+  },
+  "steps": [
+    {
+      "step": 1,
+      "key": "areas",
+      "name": "一级领域",
+      "databases": [
+        "一级领域"
+      ]
+    },
+    {
+      "step": 2,
+      "key": "topic-projects",
+      "name": "二级领域（转专题项目）",
+      "databases": [
+        "二级领域"
+      ]
+    },
+    {
+      "step": 3,
+      "key": "projects",
+      "name": "我的项目",
+      "databases": [
+        "我的项目"
+      ]
+    },
+    {
+      "step": 4,
+      "key": "tasks",
+      "name": "我的任务",
+      "databases": [
+        "我的任务"
+      ]
+    },
+    {
+      "step": 5,
+      "key": "notes",
+      "name": "笔记 / 速录 / 里程碑 / 选题",
+      "databases": [
+        "我的笔记",
+        "笔记速录",
+        "重要事件",
+        "选题管理"
+      ]
+    },
+    {
+      "step": 6,
+      "key": "info",
+      "name": "信息港口（含摘录/来源/书单）",
+      "databases": [
+        "信息港口",
+        "摘录管理",
+        "来源索引",
+        "书单分类"
+      ]
+    }
+  ],
+  "databases": {
+    "我的任务": {
+      "key": "我的任务",
+      "migratable": true,
+      "step": 4,
+      "stepKey": "tasks",
+      "category": "core",
+      "skipReason": null,
+      "titles": [
+        "我的任务",
+        "FLO.W - 我的任务 DB · Max",
+        "FLO.W - 我的任務 DB · FT",
+        "FLO.W - My Tasks DB",
+        "FLO.W - 我的任务 DB",
+        "FLO.W - 我的任务 DB · Basic",
+        "FLOW - 我的任务 DB",
+        "我的任务 DB",
+        "My Tasks DB"
+      ],
+      "signatureProps": [
+        "任务类型",
+        "排期",
+        "下一步做什么？",
+        "任务提醒"
+      ],
+      "fields": {
+        "上次编辑时间": {
+          "type": "last_edited_time",
+          "aliases": [
+            "上次编辑时间",
+            "上次編輯時間",
+            "Last Edited"
+          ],
+          "relationTarget": null
+        },
+        "下一步做什么？": {
+          "type": "rich_text",
+          "aliases": [
+            "下一步做什么？",
+            "下一步要做什麼？",
+            "What's Next?",
+            "备注 / 下一步做什么",
+            "下一步",
+            "备注",
+            "Notes"
+          ],
+          "relationTarget": null
+        },
+        "二级领域": {
+          "type": "relation",
+          "aliases": [
+            "二级领域",
+            "二級領域",
+            "sub-Area"
+          ],
+          "relationTarget": "二级领域"
+        },
+        "今天": {
+          "type": "button",
+          "aliases": [
+            "今天",
+            "Today"
+          ],
+          "relationTarget": null
+        },
+        "任务": {
+          "type": "title",
+          "aliases": [
+            "任务",
+            "任務",
+            "Task",
+            "Name",
+            "任务名称",
+            "名称"
+          ],
+          "relationTarget": null
+        },
+        "任务提醒": {
+          "type": "formula",
+          "aliases": [
+            "任务提醒",
+            "任務提醒",
+            "Task Reminder"
+          ],
+          "relationTarget": null
+        },
+        "任务类型": {
+          "type": "select",
+          "aliases": [
+            "任务类型",
+            "任務類型",
+            "Task Type"
+          ],
+          "relationTarget": null,
+          "options": {
+            "日程": {
+              "aliases": [
+                "日程",
+                "Schedule"
+              ],
+              "group": null
+            },
+            "待办": {
+              "aliases": [
+                "待办",
+                "待辦",
+                "To-Do"
+              ],
+              "group": null
+            }
+          }
+        },
+        "关联字段最后编辑时间": {
+          "type": "formula",
+          "aliases": [
+            "关联字段最后编辑时间",
+            "關聯字段最後編輯時間",
+            "Related Fields Last Edited"
+          ],
+          "relationTarget": null
+        },
+        "关联报告": {
+          "type": "relation",
+          "aliases": [
+            "关联报告",
+            "關聯報告",
+            "Related Reports",
+            "关联报告（独立）",
+            "任务报告"
+          ],
+          "relationTarget": "任务报告"
+        },
+        "关联番茄": {
+          "type": "relation",
+          "aliases": [
+            "关联番茄",
+            "關聯番茄",
+            "Related Pomodoros"
+          ],
+          "relationTarget": "任务番茄"
+        },
+        "关联笔记": {
+          "type": "relation",
+          "aliases": [
+            "关联笔记",
+            "關聯筆記",
+            "Related Notes"
+          ],
+          "relationTarget": "我的笔记"
+        },
+        "关联阅读": {
+          "type": "relation",
+          "aliases": [
+            "关联阅读",
+            "關聯閱讀",
+            "Related Reading"
+          ],
+          "relationTarget": "信息港口"
+        },
+        "关联项目": {
+          "type": "relation",
+          "aliases": [
+            "关联项目",
+            "關聯專案",
+            "Related Projects",
+            "所属项目",
+            "项目"
+          ],
+          "relationTarget": "我的项目"
+        },
+        "创建天数": {
+          "type": "formula",
+          "aliases": [
+            "创建天数",
+            "創建天數",
+            "Days Since Created"
+          ],
+          "relationTarget": null
+        },
+        "创建日期": {
+          "type": "created_time",
+          "aliases": [
+            "创建日期",
+            "創建日期",
+            "Created Date",
+            "创建时间",
+            "Created Time"
+          ],
+          "relationTarget": null
+        },
+        "前置任务": {
+          "type": "relation",
+          "aliases": [
+            "前置任务",
+            "前置任務",
+            "Predecessor Tasks"
+          ],
+          "relationTarget": "我的任务"
+        },
+        "同级任务": {
+          "type": "formula",
+          "aliases": [
+            "同级任务",
+            "同級任務",
+            "Sibling Tasks"
+          ],
+          "relationTarget": null
+        },
+        "后续任务": {
+          "type": "relation",
+          "aliases": [
+            "后续任务",
+            "後續任務",
+            "Successor Tasks"
+          ],
+          "relationTarget": "我的任务"
+        },
+        "完成": {
+          "type": "button",
+          "aliases": [
+            "完成",
+            "Complete"
+          ],
+          "relationTarget": null
+        },
+        "完成日期": {
+          "type": "date",
+          "aliases": [
+            "完成日期",
+            "Completed Date",
+            "完成时间"
+          ],
+          "relationTarget": null
+        },
+        "排期": {
+          "type": "date",
+          "aliases": [
+            "排期",
+            "Scheduled"
+          ],
+          "relationTarget": null
+        },
+        "新增番茄": {
+          "type": "button",
+          "aliases": [
+            "新增番茄",
+            "新增番茄任務",
+            "Add Pomodoro Task"
+          ],
+          "relationTarget": null
+        },
+        "状态": {
+          "type": "status",
+          "aliases": [
+            "状态",
+            "狀態",
+            "Status"
+          ],
+          "relationTarget": null,
+          "options": {
+            "收集": {
+              "aliases": [
+                "收集",
+                "Inbox"
+              ],
+              "group": "to_do"
+            },
+            "搁置": {
+              "aliases": [
+                "搁置",
+                "擱置",
+                "On Hold"
+              ],
+              "group": "to_do"
+            },
+            "待办": {
+              "aliases": [
+                "待办",
+                "待辦",
+                "To-Do"
+              ],
+              "group": "to_do"
+            },
+            "执行": {
+              "aliases": [
+                "执行",
+                "執行",
+                "In Progress"
+              ],
+              "group": "in_progress"
+            },
+            "完成": {
+              "aliases": [
+                "完成",
+                "Done"
+              ],
+              "group": "complete"
+            },
+            "放弃": {
+              "aliases": [
+                "放弃",
+                "放棄",
+                "Abandoned"
+              ],
+              "group": "complete"
+            }
+          }
+        },
+        "番茄时长统计": {
+          "type": "formula",
+          "aliases": [
+            "番茄时长统计",
+            "番茄時長統計",
+            "Pomodoro Time"
+          ],
+          "relationTarget": null
+        },
+        "随机排序": {
+          "type": "formula",
+          "aliases": [
+            "随机排序",
+            "隨機排序",
+            "Random Sort"
+          ],
+          "relationTarget": null
+        },
+        "一级领域": {
+          "type": "relation",
+          "aliases": [
+            "一级领域",
+            "一級領域",
+            "Area",
+            "所属领域",
+            "关联领域"
+          ],
+          "relationTarget": "一级领域"
+        },
+        "URL": {
+          "type": "url",
+          "aliases": [
+            "URL",
+            "链接",
+            "網址"
+          ],
+          "relationTarget": null
+        },
+        "任务产出": {
+          "type": "select",
+          "aliases": [
+            "任务产出",
+            "任務產出",
+            "Deliverable"
+          ],
+          "relationTarget": null
+        },
+        "负责人": {
+          "type": "people",
+          "aliases": [
+            "负责人",
+            "負責人",
+            "Assignee"
+          ],
+          "relationTarget": null
+        }
+      }
+    },
+    "任务报告": {
+      "key": "任务报告",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "report",
+      "skipReason": "Notion 瞭望塔公式报表库：Obsidian 端已由 FLO.W Core 原生报表与 23 个 .base 动态替代，跳过迁移",
+      "titles": [
+        "任务报告",
+        "FLO.W - 任务报告 DB · Max",
+        "FLO.W - 任務報告 DB · FT",
+        "FLO.W - Task Reports DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "我的项目": {
+      "key": "我的项目",
+      "migratable": true,
+      "step": 3,
+      "stepKey": "projects",
+      "category": "core",
+      "skipReason": null,
+      "titles": [
+        "我的项目",
+        "FLO.W - 我的项目 DB · Max",
+        "FLO.W - 我的專案 DB · FT",
+        "FLO.W - My Projects DB",
+        "FLO.W - 我的项目 DB",
+        "FLO.W - 我的项目 DB · Basic",
+        "FLOW - 我的项目 DB",
+        "我的项目 DB",
+        "My Projects DB"
+      ],
+      "signatureProps": [
+        "项目排期",
+        "项目类型",
+        "FLO.W - 二级领域 DB",
+        "FLOW - 二级领域 DB",
+        "任务完成度"
+      ],
+      "fields": {
+        "FLO.W - 二级领域 DB": {
+          "type": "relation",
+          "aliases": [
+            "FLO.W - 二级领域 DB",
+            "FLO.W - 二級領域 DB",
+            "sub-Area",
+            "FLOW - 二级领域 DB",
+            "二级领域",
+            "FLOW - 二级领域",
+            "FLO.W - 二级领域",
+            "所属二级领域",
+            "所屬二級領域"
+          ],
+          "relationTarget": "二级领域"
+        },
+        "一级领域": {
+          "type": "relation",
+          "aliases": [
+            "一级领域",
+            "一級領域",
+            "FLO.W - 一级领域",
+            "FLO.W - 一级领域 DB",
+            "FLOW - 一级领域",
+            "FLOW - 一级领域 DB",
+            "所属领域",
+            "所屬領域",
+            "关联领域",
+            "關聯領域",
+            "Area"
+          ],
+          "relationTarget": "一级领域"
+        },
+        "FLO.W - 项目报告": {
+          "type": "relation",
+          "aliases": [
+            "FLO.W - 项目报告",
+            "FLO.W - 專案報告",
+            "Project Reports",
+            "FLOW - 项目报告",
+            "项目报告",
+            "关联报告"
+          ],
+          "relationTarget": "项目报告"
+        },
+        "Name": {
+          "type": "title",
+          "aliases": [
+            "Name",
+            "專案名稱",
+            "项目名称",
+            "项目",
+            "Project Name"
+          ],
+          "relationTarget": null
+        },
+        "上次编辑时间": {
+          "type": "last_edited_time",
+          "aliases": [
+            "上次编辑时间",
+            "上次編輯時間",
+            "Last Edited",
+            "上次编辑",
+            "上次編輯"
+          ],
+          "relationTarget": null
+        },
+        "任务完成度": {
+          "type": "formula",
+          "aliases": [
+            "任务完成度",
+            "任務完成度",
+            "Task Completion"
+          ],
+          "relationTarget": null
+        },
+        "关联任务": {
+          "type": "relation",
+          "aliases": [
+            "关联任务",
+            "關聯任務",
+            "Related Tasks"
+          ],
+          "relationTarget": "我的任务"
+        },
+        "关联字段最后编辑时间": {
+          "type": "formula",
+          "aliases": [
+            "关联字段最后编辑时间",
+            "關聯字段最後編輯時間",
+            "Related Fields Last Edited"
+          ],
+          "relationTarget": null
+        },
+        "关联笔记": {
+          "type": "relation",
+          "aliases": [
+            "关联笔记",
+            "關聯筆記",
+            "Related Notes"
+          ],
+          "relationTarget": "我的笔记"
+        },
+        "关联统计": {
+          "type": "formula",
+          "aliases": [
+            "关联统计",
+            "關聯統計",
+            "Related Stats"
+          ],
+          "relationTarget": null
+        },
+        "关联选题": {
+          "type": "relation",
+          "aliases": [
+            "关联选题",
+            "關聯選題",
+            "Related Idea"
+          ],
+          "relationTarget": "选题管理"
+        },
+        "关联里程碑": {
+          "type": "relation",
+          "aliases": [
+            "关联里程碑",
+            "關聯里程碑",
+            "Related Milestones"
+          ],
+          "relationTarget": "重要事件"
+        },
+        "关联阅读": {
+          "type": "relation",
+          "aliases": [
+            "关联阅读",
+            "關聯閱讀",
+            "Related Reading",
+            "关联内容",
+            "關聯內容"
+          ],
+          "relationTarget": "信息港口"
+        },
+        "创建日期": {
+          "type": "created_time",
+          "aliases": [
+            "创建日期",
+            "創建日期",
+            "Created Date",
+            "创建时间",
+            "Created Time"
+          ],
+          "relationTarget": null
+        },
+        "前置项目": {
+          "type": "relation",
+          "aliases": [
+            "前置项目",
+            "前置專案",
+            "Predecessor Projects"
+          ],
+          "relationTarget": "我的项目"
+        },
+        "后续项目": {
+          "type": "relation",
+          "aliases": [
+            "后续项目",
+            "後續專案",
+            "Successor Projects"
+          ],
+          "relationTarget": "我的项目"
+        },
+        "备注": {
+          "type": "rich_text",
+          "aliases": [
+            "备注",
+            "備註",
+            "Notes",
+            "备注 / 下一步做什么",
+            "備註 / 下一步做什麼"
+          ],
+          "relationTarget": null
+        },
+        "完成日期": {
+          "type": "date",
+          "aliases": [
+            "完成日期",
+            "Completed Date",
+            "完成时间"
+          ],
+          "relationTarget": null
+        },
+        "待办任务统计": {
+          "type": "formula",
+          "aliases": [
+            "待办任务统计",
+            "待辦任務統計",
+            "Pending Tasks Count"
+          ],
+          "relationTarget": null
+        },
+        "状态": {
+          "type": "status",
+          "aliases": [
+            "状态",
+            "狀態",
+            "Status"
+          ],
+          "relationTarget": null,
+          "options": {
+            "搁置": {
+              "aliases": [
+                "搁置",
+                "擱置",
+                "On Hold"
+              ],
+              "group": "to_do"
+            },
+            "待办": {
+              "aliases": [
+                "待办",
+                "待辦",
+                "To-Do"
+              ],
+              "group": "to_do"
+            },
+            "收集": {
+              "aliases": [
+                "收集",
+                "Inbox"
+              ],
+              "group": "to_do"
+            },
+            "执行": {
+              "aliases": [
+                "执行",
+                "執行",
+                "In Progress"
+              ],
+              "group": "in_progress"
+            },
+            "完成": {
+              "aliases": [
+                "完成",
+                "Done"
+              ],
+              "group": "complete"
+            },
+            "归档": {
+              "aliases": [
+                "归档",
+                "歸檔",
+                "Archived"
+              ],
+              "group": "complete"
+            },
+            "放弃": {
+              "aliases": [
+                "放弃",
+                "放棄",
+                "Abandoned"
+              ],
+              "group": "complete"
+            }
+          }
+        },
+        "项目排期": {
+          "type": "date",
+          "aliases": [
+            "项目排期",
+            "專案排期",
+            "Project Schedule"
+          ],
+          "relationTarget": null
+        },
+        "项目概况": {
+          "type": "formula",
+          "aliases": [
+            "项目概况",
+            "專案概況",
+            "Project Overview"
+          ],
+          "relationTarget": null
+        },
+        "项目类型": {
+          "type": "select",
+          "aliases": [
+            "项目类型",
+            "專案類型",
+            "Project Type"
+          ],
+          "relationTarget": null,
+          "options": {
+            "学习": {
+              "aliases": [
+                "学习",
+                "學習",
+                "Study"
+              ],
+              "group": null
+            },
+            "游戏": {
+              "aliases": [
+                "游戏",
+                "遊戲",
+                "Gaming"
+              ],
+              "group": null
+            },
+            "旅游": {
+              "aliases": [
+                "旅游",
+                "旅遊",
+                "Travel"
+              ],
+              "group": null
+            },
+            "工作": {
+              "aliases": [
+                "工作",
+                "Work"
+              ],
+              "group": null
+            },
+            "创作": {
+              "aliases": [
+                "创作",
+                "創作",
+                "Content Creation"
+              ],
+              "group": null
+            },
+            "生活": {
+              "aliases": [
+                "生活",
+                "Life"
+              ],
+              "group": null
+            }
+          }
+        },
+        "项目进度": {
+          "type": "formula",
+          "aliases": [
+            "项目进度",
+            "專案進度",
+            "Project Progress"
+          ],
+          "relationTarget": null
+        },
+        "关注度": {
+          "type": "select",
+          "aliases": [
+            "关注度",
+            "關注度",
+            "Attention"
+          ],
+          "relationTarget": null,
+          "options": {
+            "Active": {
+              "aliases": [
+                "Active"
+              ],
+              "group": null
+            },
+            "Waiting": {
+              "aliases": [
+                "Waiting"
+              ],
+              "group": null
+            },
+            "Paused": {
+              "aliases": [
+                "Paused"
+              ],
+              "group": null
+            }
+          }
+        }
+      }
+    },
+    "选题管理": {
+      "key": "选题管理",
+      "migratable": true,
+      "step": 5,
+      "stepKey": "notes",
+      "category": "core",
+      "skipReason": null,
+      "titles": [
+        "选题管理",
+        "FLO.W - 选题管理 DB · Max",
+        "FLO.W - 選題管理 DB · FT",
+        "FLO.W - Topic Management DB",
+        "FLO.W - 选题管理 DB",
+        "FLO.W - 选题管理 DB · Basic",
+        "FLOW - 选题管理 DB",
+        "选题管理 DB",
+        "Topic Management DB",
+        "我的选题 DB",
+        "我的选题",
+        "FLO.W - 我的选题 DB",
+        "FLOW - 我的选题 DB"
+      ],
+      "signatureProps": [
+        "已转为项目？",
+        "开始创作",
+        "备注"
+      ],
+      "fields": {
+        "FLO.W - 我的项目 DB · Max": {
+          "type": "relation",
+          "aliases": [
+            "FLO.W - 我的项目 DB · Max",
+            "FLO.W - 我的專案 DB · FT",
+            "FLO.W - My Projects DB",
+            "FLO.W - 我的项目 DB",
+            "FLOW - 我的项目 DB",
+            "关联项目",
+            "我的项目"
+          ],
+          "relationTarget": "我的项目"
+        },
+        "创建时间": {
+          "type": "created_time",
+          "aliases": [
+            "创建时间",
+            "創建時間",
+            "Created Time",
+            "创建日期",
+            "Created Date"
+          ],
+          "relationTarget": null
+        },
+        "名称": {
+          "type": "title",
+          "aliases": [
+            "名称",
+            "名稱",
+            "Name",
+            "选题名称",
+            "选题"
+          ],
+          "relationTarget": null
+        },
+        "备注": {
+          "type": "rich_text",
+          "aliases": [
+            "备注",
+            "備註",
+            "Notes"
+          ],
+          "relationTarget": null
+        },
+        "已转为项目？": {
+          "type": "checkbox",
+          "aliases": [
+            "已转为项目？",
+            "已轉為專案？",
+            "Converted to Project?"
+          ],
+          "relationTarget": null
+        },
+        "开始创作": {
+          "type": "button",
+          "aliases": [
+            "开始创作",
+            "開始創作",
+            "Start Creating",
+            "创作文章",
+            "创作视频"
+          ],
+          "relationTarget": null
+        },
+        "随机排序": {
+          "type": "formula",
+          "aliases": [
+            "随机排序",
+            "隨機排序",
+            "Random Sort"
+          ],
+          "relationTarget": null
+        }
+      }
+    },
+    "项目报告": {
+      "key": "项目报告",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "report",
+      "skipReason": "Notion 瞭望塔公式报表库：Obsidian 端已由 FLO.W Core 原生报表与 23 个 .base 动态替代，跳过迁移",
+      "titles": [
+        "项目报告",
+        "FLO.W - 项目报告 DB · Max",
+        "FLO.W - 專案報告 DB · FT",
+        "FLO.W - Project Reports DB",
+        "项目报告 DB",
+        "FLO.W - 项目报告 DB",
+        "FLOW - 项目报告 DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "我的笔记": {
+      "key": "我的笔记",
+      "migratable": true,
+      "step": 5,
+      "stepKey": "notes",
+      "category": "core",
+      "skipReason": null,
+      "titles": [
+        "我的笔记",
+        "FLO.W - 我的笔记 DB · Max",
+        "FLO.W - 我的筆記 DB · FT",
+        "FLO.W - My Notes DB",
+        "FLO.W - 我的笔记 DB",
+        "FLO.W - 我的笔记 DB · Basic",
+        "FLOW - 我的笔记 DB",
+        "我的笔记 DB",
+        "My Notes DB"
+      ],
+      "signatureProps": [
+        "类型",
+        "父级",
+        "子级",
+        "出链（主动关联）",
+        "入链（被动关联）"
+      ],
+      "fields": {
+        "Name": {
+          "type": "title",
+          "aliases": [
+            "Name",
+            "筆記名稱",
+            "笔记名称",
+            "笔记",
+            "Note Name"
+          ],
+          "relationTarget": null
+        },
+        "一级领域": {
+          "type": "relation",
+          "aliases": [
+            "一级领域",
+            "一級領域",
+            "Area"
+          ],
+          "relationTarget": "一级领域"
+        },
+        "上次编辑天数": {
+          "type": "formula",
+          "aliases": [
+            "上次编辑天数",
+            "上次編輯天數",
+            "Days Since Edit"
+          ],
+          "relationTarget": null
+        },
+        "上次编辑时间": {
+          "type": "last_edited_time",
+          "aliases": [
+            "上次编辑时间",
+            "上次編輯時間",
+            "Last Edited"
+          ],
+          "relationTarget": null
+        },
+        "专题笔记": {
+          "type": "formula",
+          "aliases": [
+            "专题笔记",
+            "專題筆記",
+            "Topic Notes"
+          ],
+          "relationTarget": null
+        },
+        "二级领域": {
+          "type": "relation",
+          "aliases": [
+            "二级领域",
+            "二級領域",
+            "sub-Area"
+          ],
+          "relationTarget": "二级领域"
+        },
+        "入链（被动关联）": {
+          "type": "relation",
+          "aliases": [
+            "入链（被动关联）",
+            "入鏈（被動關聯）",
+            "Incoming Links"
+          ],
+          "relationTarget": "我的笔记"
+        },
+        "关注度": {
+          "type": "select",
+          "aliases": [
+            "关注度",
+            "關注度",
+            "Attention"
+          ],
+          "relationTarget": null,
+          "options": {
+            "Active": {
+              "aliases": [
+                "Active"
+              ],
+              "group": null
+            },
+            "Waiting": {
+              "aliases": [
+                "Waiting"
+              ],
+              "group": null
+            },
+            "Paused": {
+              "aliases": [
+                "Paused"
+              ],
+              "group": null
+            }
+          }
+        },
+        "关联任务": {
+          "type": "relation",
+          "aliases": [
+            "关联任务",
+            "關聯任務",
+            "Related Tasks"
+          ],
+          "relationTarget": "我的任务"
+        },
+        "关联内容": {
+          "type": "relation",
+          "aliases": [
+            "关联内容",
+            "關聯內容",
+            "Related Content"
+          ],
+          "relationTarget": "信息港口"
+        },
+        "关联报告": {
+          "type": "relation",
+          "aliases": [
+            "关联报告",
+            "關聯報告",
+            "Related Reports",
+            "笔记报告 DB",
+            "筆記報告 DB"
+          ],
+          "relationTarget": "笔记报告"
+        },
+        "关联条目最后编辑时间": {
+          "type": "formula",
+          "aliases": [
+            "关联条目最后编辑时间",
+            "關聯條目最後編輯時間",
+            "Related Items Last Edited"
+          ],
+          "relationTarget": null
+        },
+        "关联项目": {
+          "type": "relation",
+          "aliases": [
+            "关联项目",
+            "關聯專案",
+            "Related Projects"
+          ],
+          "relationTarget": "我的项目"
+        },
+        "出链（主动关联）": {
+          "type": "relation",
+          "aliases": [
+            "出链（主动关联）",
+            "出鏈（主動關聯）",
+            "Outgoing Links"
+          ],
+          "relationTarget": "我的笔记"
+        },
+        "创建时间": {
+          "type": "created_time",
+          "aliases": [
+            "创建时间",
+            "創建時間",
+            "Created Time",
+            "创建日期",
+            "Created Date"
+          ],
+          "relationTarget": null
+        },
+        "同级笔记": {
+          "type": "formula",
+          "aliases": [
+            "同级笔记",
+            "同級筆記",
+            "Sibling Notes"
+          ],
+          "relationTarget": null
+        },
+        "备注 / 想法 / 结论": {
+          "type": "rich_text",
+          "aliases": [
+            "备注 / 想法 / 结论",
+            "備註 / 想法 / 結論",
+            "Notes / Ideas / Conclusions",
+            "备注",
+            "Notes"
+          ],
+          "relationTarget": null
+        },
+        "子级": {
+          "type": "relation",
+          "aliases": [
+            "子级",
+            "子級",
+            "Children"
+          ],
+          "relationTarget": "我的笔记"
+        },
+        "完成度": {
+          "type": "status",
+          "aliases": [
+            "完成度",
+            "Progress",
+            "进度",
+            "進度"
+          ],
+          "relationTarget": null,
+          "options": {
+            "未开始": {
+              "aliases": [
+                "未开始",
+                "未開始",
+                "Not Started"
+              ],
+              "group": "to_do"
+            },
+            "进行中": {
+              "aliases": [
+                "进行中",
+                "進行中",
+                "In Progress"
+              ],
+              "group": "in_progress"
+            },
+            "已完成": {
+              "aliases": [
+                "已完成",
+                "Completed"
+              ],
+              "group": "complete"
+            }
+          }
+        },
+        "常用笔记": {
+          "type": "checkbox",
+          "aliases": [
+            "常用笔记",
+            "常用筆記",
+            "Favorite Notes",
+            "常用",
+            "Favorite"
+          ],
+          "relationTarget": null
+        },
+        "文件和媒体": {
+          "type": "files",
+          "aliases": [
+            "文件和媒体",
+            "檔案和媒體",
+            "Files & Media"
+          ],
+          "relationTarget": null
+        },
+        "父级": {
+          "type": "relation",
+          "aliases": [
+            "父级",
+            "父級",
+            "Parent"
+          ],
+          "relationTarget": "我的笔记"
+        },
+        "类型": {
+          "type": "select",
+          "aliases": [
+            "类型",
+            "類型",
+            "Type",
+            "笔记类型",
+            "筆記類型",
+            "Note Type"
+          ],
+          "relationTarget": null,
+          "options": {
+            "Exp - 经验 / 总结 / 复盘": {
+              "aliases": [
+                "Exp - 经验 / 总结 / 复盘",
+                "Exp - 經驗 / 總結 / 復盤",
+                "Exp - Experience / Summary / Review"
+              ],
+              "group": null
+            },
+            "Log - 日志 / 过程 / 经历": {
+              "aliases": [
+                "Log - 日志 / 过程 / 经历",
+                "Log - 日誌 / 過程 / 經歷",
+                "Log - Journal / Process / Experience"
+              ],
+              "group": null
+            },
+            "Ask - 困惑 / 疑问 / 难题": {
+              "aliases": [
+                "Ask - 困惑 / 疑问 / 难题",
+                "Ask - 困惑 / 疑問 / 難題",
+                "Ask - Questions / Doubts / Challenges"
+              ],
+              "group": null
+            },
+            "How - 方法 / 流程 / 指南": {
+              "aliases": [
+                "How - 方法 / 流程 / 指南",
+                "How - Methods / Processes / Guides"
+              ],
+              "group": null
+            },
+            "Idea - 思考 / 灵感 / 观点": {
+              "aliases": [
+                "Idea - 思考 / 灵感 / 观点",
+                "Idea - 思考 / 靈感 / 觀點",
+                "Idea - Thoughts / Inspiration / Opinions"
+              ],
+              "group": null
+            },
+            "Ref - 资源 / 摘录 / 工具": {
+              "aliases": [
+                "Ref - 资源 / 摘录 / 工具",
+                "Ref - 資源 / 摘錄 / 工具",
+                "Ref - Resources / Excerpts / Tools"
+              ],
+              "group": null
+            }
+          }
+        },
+        "随机排序": {
+          "type": "formula",
+          "aliases": [
+            "随机排序",
+            "隨機排序",
+            "Random Sort"
+          ],
+          "relationTarget": null
+        }
+      }
+    },
+    "笔记报告": {
+      "key": "笔记报告",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "report",
+      "skipReason": "Notion 瞭望塔公式报表库：Obsidian 端已由 FLO.W Core 原生报表与 23 个 .base 动态替代，跳过迁移",
+      "titles": [
+        "笔记报告",
+        "FLO.W - 笔记报告 DB · Max",
+        "FLO.W - 筆記報告 DB · FT",
+        "FLO.W - Notes Reports DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "笔记速录": {
+      "key": "笔记速录",
+      "migratable": true,
+      "step": 5,
+      "stepKey": "notes",
+      "category": "core",
+      "skipReason": null,
+      "titles": [
+        "笔记速录",
+        "FLO.W - 笔记速录 DB · Max",
+        "FLO.W - 筆記速錄 DB · FT",
+        "FLO.W - Quick Notes DB",
+        "FLO.W - 笔记速录 DB",
+        "FLO.W - 笔记速录 DB · Basic",
+        "FLOW - 笔记速录 DB",
+        "笔记速录 DB",
+        "速记 DB",
+        "Quick Notes DB"
+      ],
+      "signatureProps": [
+        "速记内容",
+        "记录方式",
+        "是否整理",
+        "日期标题"
+      ],
+      "fields": {
+        "一级领域": {
+          "type": "relation",
+          "aliases": [
+            "一级领域",
+            "一級領域",
+            "Primary Domain"
+          ],
+          "relationTarget": "一级领域"
+        },
+        "创建时间": {
+          "type": "created_time",
+          "aliases": [
+            "创建时间",
+            "創建時間",
+            "Created Time",
+            "创建日期",
+            "Created Date"
+          ],
+          "relationTarget": null
+        },
+        "日期标题": {
+          "type": "title",
+          "aliases": [
+            "日期标题",
+            "日期標題",
+            "Date Title",
+            "Name",
+            "标题",
+            "名称"
+          ],
+          "relationTarget": null
+        },
+        "是否整理": {
+          "type": "checkbox",
+          "aliases": [
+            "是否整理",
+            "Organized?"
+          ],
+          "relationTarget": null
+        },
+        "记录方式": {
+          "type": "select",
+          "aliases": [
+            "记录方式",
+            "記錄方式",
+            "Recording Method"
+          ],
+          "relationTarget": null,
+          "options": {
+            "语音笔记": {
+              "aliases": [
+                "语音笔记",
+                "語音筆記",
+                "Voice Note"
+              ],
+              "group": null
+            },
+            "手动记录": {
+              "aliases": [
+                "手动记录",
+                "手動記錄",
+                "Manual Entry"
+              ],
+              "group": null
+            }
+          }
+        },
+        "转为任务": {
+          "type": "button",
+          "aliases": [
+            "转为任务",
+            "轉為任務",
+            "Convert to Task"
+          ],
+          "relationTarget": null
+        },
+        "转为笔记": {
+          "type": "button",
+          "aliases": [
+            "转为笔记",
+            "轉為筆記",
+            "Convert to Note"
+          ],
+          "relationTarget": null
+        },
+        "速记内容": {
+          "type": "rich_text",
+          "aliases": [
+            "速记内容",
+            "速記內容",
+            "Quick Capture"
+          ],
+          "relationTarget": null
+        }
+      }
+    },
+    "信息港口": {
+      "key": "信息港口",
+      "migratable": true,
+      "step": 6,
+      "stepKey": "info",
+      "category": "core",
+      "skipReason": null,
+      "titles": [
+        "信息港口",
+        "FLO.W - 信息港口 DB · Max",
+        "FLO.W - 信息港口 DB · FT",
+        "FLO.W - Information Hub DB",
+        "FLO.W - 信息港口 DB",
+        "FLO.W - 信息港口 DB · Basic",
+        "FLOW - 信息港口 DB",
+        "FLO.W - 阅读管理 DB",
+        "FLOW - 阅读管理 DB",
+        "信息港口 DB",
+        "阅读管理 DB",
+        "Information Hub DB",
+        "内容管理 DB",
+        "内容管理",
+        "FLO.W - 内容管理 DB",
+        "FLOW - 内容管理 DB"
+      ],
+      "signatureProps": [
+        "内容形式",
+        "阅读状态",
+        "为什么读",
+        "读后感",
+        "关联摘录"
+      ],
+      "fields": {
+        "Name": {
+          "type": "title",
+          "aliases": [
+            "Name",
+            "名稱",
+            "名称",
+            "标题",
+            "Title"
+          ],
+          "relationTarget": null
+        },
+        "URL": {
+          "type": "url",
+          "aliases": [
+            "URL",
+            "網址"
+          ],
+          "relationTarget": null
+        },
+        "URL Icon": {
+          "type": "formula",
+          "aliases": [
+            "URL Icon",
+            "URL圖標"
+          ],
+          "relationTarget": null
+        },
+        "一级领域": {
+          "type": "relation",
+          "aliases": [
+            "一级领域",
+            "一級領域",
+            "Area"
+          ],
+          "relationTarget": "一级领域"
+        },
+        "为什么读": {
+          "type": "rich_text",
+          "aliases": [
+            "为什么读",
+            "為什麼讀",
+            "Why Read"
+          ],
+          "relationTarget": null
+        },
+        "书单分类": {
+          "type": "relation",
+          "aliases": [
+            "书单分类",
+            "書單分類",
+            "Book Category"
+          ],
+          "relationTarget": "书单分类"
+        },
+        "关联任务": {
+          "type": "relation",
+          "aliases": [
+            "关联任务",
+            "關聯任務",
+            "Related Tasks"
+          ],
+          "relationTarget": "我的任务"
+        },
+        "关联字段最后编辑时间": {
+          "type": "formula",
+          "aliases": [
+            "关联字段最后编辑时间",
+            "關聯字段最後編輯時間",
+            "Related Fields Last Edited"
+          ],
+          "relationTarget": null
+        },
+        "关联摘录": {
+          "type": "relation",
+          "aliases": [
+            "关联摘录",
+            "關聯摘錄",
+            "Related Excerpts"
+          ],
+          "relationTarget": "摘录管理"
+        },
+        "关联笔记": {
+          "type": "relation",
+          "aliases": [
+            "关联笔记",
+            "關聯筆記",
+            "Related Notes"
+          ],
+          "relationTarget": "我的笔记"
+        },
+        "关联项目": {
+          "type": "relation",
+          "aliases": [
+            "关联项目",
+            "關聯項目",
+            "Related Projects"
+          ],
+          "relationTarget": "我的项目"
+        },
+        "内容形式": {
+          "type": "select",
+          "aliases": [
+            "内容形式",
+            "內容形式",
+            "Content Type"
+          ],
+          "relationTarget": null,
+          "options": {
+            "帖子": {
+              "aliases": [
+                "帖子",
+                "Post"
+              ],
+              "group": null
+            },
+            "课程": {
+              "aliases": [
+                "课程",
+                "課程",
+                "Course"
+              ],
+              "group": null
+            },
+            "视频": {
+              "aliases": [
+                "视频",
+                "影片",
+                "Video"
+              ],
+              "group": null
+            },
+            "书籍": {
+              "aliases": [
+                "书籍",
+                "書籍",
+                "Book"
+              ],
+              "group": null
+            },
+            "文章": {
+              "aliases": [
+                "文章",
+                "Article"
+              ],
+              "group": null
+            }
+          }
+        },
+        "出自": {
+          "type": "relation",
+          "aliases": [
+            "出自",
+            "Source",
+            "作者",
+            "Author"
+          ],
+          "relationTarget": "来源索引"
+        },
+        "创建日期": {
+          "type": "created_time",
+          "aliases": [
+            "创建日期",
+            "創建日期",
+            "Created Date",
+            "创建时间",
+            "Created Time"
+          ],
+          "relationTarget": null
+        },
+        "字数": {
+          "type": "number",
+          "aliases": [
+            "字数",
+            "字數",
+            "Word Count"
+          ],
+          "relationTarget": null
+        },
+        "完成": {
+          "type": "button",
+          "aliases": [
+            "完成",
+            "Complete"
+          ],
+          "relationTarget": null
+        },
+        "完成日期": {
+          "type": "date",
+          "aliases": [
+            "完成日期",
+            "Completed Date",
+            "完成时间"
+          ],
+          "relationTarget": null
+        },
+        "封面": {
+          "type": "files",
+          "aliases": [
+            "封面",
+            "Cover"
+          ],
+          "relationTarget": null
+        },
+        "已读页数": {
+          "type": "number",
+          "aliases": [
+            "已读页数",
+            "已讀頁數",
+            "Pages Read"
+          ],
+          "relationTarget": null
+        },
+        "总页数": {
+          "type": "number",
+          "aliases": [
+            "总页数",
+            "總頁數",
+            "Total Pages"
+          ],
+          "relationTarget": null
+        },
+        "次级领域": {
+          "type": "relation",
+          "aliases": [
+            "次级领域",
+            "次級領域",
+            "sub-Area"
+          ],
+          "relationTarget": "二级领域"
+        },
+        "站点提取": {
+          "type": "formula",
+          "aliases": [
+            "站点提取",
+            "網站提取",
+            "Site Extract"
+          ],
+          "relationTarget": null
+        },
+        "读后感": {
+          "type": "rich_text",
+          "aliases": [
+            "读后感",
+            "讀後感",
+            "Review"
+          ],
+          "relationTarget": null
+        },
+        "豆瓣评分": {
+          "type": "number",
+          "aliases": [
+            "豆瓣评分",
+            "豆瓣評分",
+            "Rating"
+          ],
+          "relationTarget": null
+        },
+        "阅读报告": {
+          "type": "relation",
+          "aliases": [
+            "阅读报告",
+            "閱讀報告",
+            "Reading Reports"
+          ],
+          "relationTarget": "阅读报告"
+        },
+        "阅读状态": {
+          "type": "status",
+          "aliases": [
+            "阅读状态",
+            "閱讀狀態",
+            "Reading Status"
+          ],
+          "relationTarget": null,
+          "options": {
+            "未开始": {
+              "aliases": [
+                "未开始",
+                "未開始",
+                "Not Started"
+              ],
+              "group": "to_do"
+            },
+            "进行中": {
+              "aliases": [
+                "进行中",
+                "進行中",
+                "In Progress"
+              ],
+              "group": "in_progress"
+            },
+            "已完成": {
+              "aliases": [
+                "已完成",
+                "Completed"
+              ],
+              "group": "complete"
+            },
+            "已放弃": {
+              "aliases": [
+                "已放弃",
+                "已放棄",
+                "Abandoned"
+              ],
+              "group": "complete"
+            }
+          }
+        },
+        "阅读进度": {
+          "type": "formula",
+          "aliases": [
+            "阅读进度",
+            "閱讀進度",
+            "Reading Progress"
+          ],
+          "relationTarget": null
+        },
+        "评分": {
+          "type": "number",
+          "aliases": [
+            "评分",
+            "我的评分",
+            "个人评分",
+            "星级",
+            "My Rating"
+          ],
+          "relationTarget": null
+        },
+        "为什么收藏": {
+          "type": "rich_text",
+          "aliases": [
+            "为什么收藏",
+            "為什麼收藏",
+            "Why Save"
+          ],
+          "relationTarget": null
+        },
+        "总结": {
+          "type": "rich_text",
+          "aliases": [
+            "总结",
+            "總結",
+            "Summary"
+          ],
+          "relationTarget": null
+        },
+        "读完评价": {
+          "type": "multi_select",
+          "aliases": [
+            "读完评价",
+            "讀完評價",
+            "Reading Review"
+          ],
+          "relationTarget": null,
+          "options": {
+            "推荐": {
+              "aliases": [
+                "推荐",
+                "推薦"
+              ],
+              "group": null
+            },
+            "强烈推荐": {
+              "aliases": [
+                "强烈推荐",
+                "強烈推薦"
+              ],
+              "group": null
+            }
+          }
+        }
+      }
+    },
+    "来源索引": {
+      "key": "来源索引",
+      "migratable": true,
+      "step": 6,
+      "stepKey": "info",
+      "category": "core-aux",
+      "skipReason": null,
+      "titles": [
+        "来源索引",
+        "FLO.W - 来源索引 DB · Max",
+        "FLO.W - 來源索引 DB · FT",
+        "FLO.W - Source Index DB",
+        "FLO.W - 来源索引 DB",
+        "FLO.W - 来源索引 DB · Basic",
+        "FLOW - 来源索引 DB",
+        "来源索引 DB",
+        "Source Index DB",
+        "内容来源 DB",
+        "内容来源",
+        "FLO.W - 内容来源 DB",
+        "FLOW - 内容来源 DB"
+      ],
+      "signatureProps": [
+        "来源类型",
+        "星标信息源",
+        "导航链接",
+        "FLO.W - 内容管理 DB"
+      ],
+      "fields": {
+        "FLO.W - 内容管理 DB": {
+          "type": "relation",
+          "aliases": [
+            "FLO.W - 内容管理 DB",
+            "FLO.W - 內容管理 DB",
+            "Related Content",
+            "FLOW - 内容管理 DB",
+            "关联内容",
+            "信息港口",
+            "关联创作",
+            "關聯創作"
+          ],
+          "relationTarget": "信息港口"
+        },
+        "关联数量": {
+          "type": "formula",
+          "aliases": [
+            "关联数量",
+            "關聯數量",
+            "Related Count"
+          ],
+          "relationTarget": null
+        },
+        "出生日期": {
+          "type": "date",
+          "aliases": [
+            "出生日期",
+            "Birth Date"
+          ],
+          "relationTarget": null
+        },
+        "名称": {
+          "type": "title",
+          "aliases": [
+            "名称",
+            "名稱",
+            "Name",
+            "作者",
+            "来源名称"
+          ],
+          "relationTarget": null
+        },
+        "国籍": {
+          "type": "multi_select",
+          "aliases": [
+            "国籍",
+            "國籍",
+            "Nationality"
+          ],
+          "relationTarget": null,
+          "options": {
+            "美国": {
+              "aliases": [
+                "美国",
+                "美國",
+                "USA"
+              ],
+              "group": null
+            },
+            "英国": {
+              "aliases": [
+                "英国",
+                "英國",
+                "UK"
+              ],
+              "group": null
+            },
+            "加拿大": {
+              "aliases": [
+                "加拿大",
+                "Canada"
+              ],
+              "group": null
+            },
+            "中国": {
+              "aliases": [
+                "中国",
+                "中國",
+                "China"
+              ],
+              "group": null
+            },
+            "印度": {
+              "aliases": [
+                "印度",
+                "India"
+              ],
+              "group": null
+            }
+          }
+        },
+        "年龄": {
+          "type": "formula",
+          "aliases": [
+            "年龄",
+            "年齡",
+            "Age"
+          ],
+          "relationTarget": null
+        },
+        "星标信息源": {
+          "type": "checkbox",
+          "aliases": [
+            "星标信息源",
+            "星標資訊源",
+            "Starred Source",
+            "星标",
+            "Starred"
+          ],
+          "relationTarget": null
+        },
+        "最后浏览时间": {
+          "type": "formula",
+          "aliases": [
+            "最后浏览时间",
+            "最後瀏覽時間",
+            "Last Viewed"
+          ],
+          "relationTarget": null
+        },
+        "来源类型": {
+          "type": "select",
+          "aliases": [
+            "来源类型",
+            "來源類型",
+            "Source Type"
+          ],
+          "relationTarget": null,
+          "options": {
+            "频道": {
+              "aliases": [
+                "频道",
+                "頻道",
+                "Channel"
+              ],
+              "group": null
+            },
+            "网站": {
+              "aliases": [
+                "网站",
+                "網站",
+                "Website"
+              ],
+              "group": null
+            },
+            "作者": {
+              "aliases": [
+                "作者",
+                "Author"
+              ],
+              "group": null
+            }
+          }
+        },
+        "导航链接": {
+          "type": "url",
+          "aliases": [
+            "导航链接",
+            "導航連結",
+            "Navigation URL",
+            "URL"
+          ],
+          "relationTarget": null
+        }
+      }
+    },
+    "阅读报告": {
+      "key": "阅读报告",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "report",
+      "skipReason": "Notion 瞭望塔公式报表库：Obsidian 端已由 FLO.W Core 原生报表与 23 个 .base 动态替代，跳过迁移",
+      "titles": [
+        "阅读报告",
+        "FLO.W - 阅读报告 DB · Max",
+        "FLO.W - 閱讀報告 DB · FT",
+        "FLO.W - Reading Reports DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "摘录管理": {
+      "key": "摘录管理",
+      "migratable": true,
+      "step": 6,
+      "stepKey": "info",
+      "category": "core-aux",
+      "skipReason": null,
+      "titles": [
+        "摘录管理",
+        "FLO.W - 摘录管理 DB · Max",
+        "FLO.W - 摘錄管理 DB · FT",
+        "FLO.W - Excerpts DB",
+        "FLO.W - 摘录管理 DB",
+        "FLO.W - 摘录管理 DB · Basic",
+        "FLOW - 摘录管理 DB",
+        "摘录管理 DB",
+        "Excerpts DB"
+      ],
+      "signatureProps": [
+        "关联来源"
+      ],
+      "fields": {
+        "ID": {
+          "type": "unique_id",
+          "aliases": [
+            "ID"
+          ],
+          "relationTarget": null
+        },
+        "关联来源": {
+          "type": "relation",
+          "aliases": [
+            "关联来源",
+            "關聯來源",
+            "Related Source",
+            "关联内容",
+            "信息港口",
+            "来源",
+            "关联书籍",
+            "關聯書籍",
+            "Related Books"
+          ],
+          "relationTarget": "信息港口"
+        },
+        "创建时间": {
+          "type": "created_time",
+          "aliases": [
+            "创建时间",
+            "創建時間",
+            "Created Time"
+          ],
+          "relationTarget": null
+        },
+        "名称": {
+          "type": "title",
+          "aliases": [
+            "名称",
+            "名稱",
+            "Name",
+            "摘录",
+            "摘录内容"
+          ],
+          "relationTarget": null
+        },
+        "随机排序": {
+          "type": "formula",
+          "aliases": [
+            "随机排序",
+            "隨機排序",
+            "Random Sort"
+          ],
+          "relationTarget": null
+        }
+      }
+    },
+    "书单分类": {
+      "key": "书单分类",
+      "migratable": true,
+      "step": 6,
+      "stepKey": "info",
+      "category": "core-aux",
+      "skipReason": null,
+      "titles": [
+        "书单分类",
+        "FLO.W - 书单分类 DB · Max",
+        "FLO.W - 書單分類 DB · FT",
+        "FLO.W - Book Categories DB",
+        "FLO.W - 书单分类 DB",
+        "FLO.W - 书单分类 DB · Basic",
+        "FLOW - 书单分类 DB",
+        "书单分类 DB",
+        "Book Categories DB"
+      ],
+      "signatureProps": [
+        "二级分类",
+        "关联书籍"
+      ],
+      "fields": {
+        "二级分类": {
+          "type": "title",
+          "aliases": [
+            "二级分类",
+            "二級分類",
+            "Category",
+            "Name",
+            "名称",
+            "分类"
+          ],
+          "relationTarget": null
+        },
+        "关联书籍": {
+          "type": "relation",
+          "aliases": [
+            "关联书籍",
+            "關聯書籍",
+            "Related Books"
+          ],
+          "relationTarget": "信息港口"
+        },
+        "汇总": {
+          "type": "rollup",
+          "aliases": [
+            "汇总",
+            "匯總",
+            "Summary"
+          ],
+          "relationTarget": null
+        }
+      }
+    },
+    "重要事件": {
+      "key": "重要事件",
+      "migratable": true,
+      "step": 5,
+      "stepKey": "notes",
+      "category": "core",
+      "skipReason": null,
+      "titles": [
+        "重要事件",
+        "FLO.W - 里程碑 DB · Max",
+        "FLO.W - 里程碑 DB · FT",
+        "FLO.W - Milestones DB",
+        "FLO.W - 重要事件 DB",
+        "FLO.W - 重要事件 DB · Basic",
+        "FLO.W - 里程碑 DB",
+        "FLO.W - 里程碑 DB · Basic",
+        "FLOW - 重要事件 DB",
+        "重要事件 DB",
+        "里程碑 DB",
+        "Milestones DB"
+      ],
+      "signatureProps": [
+        "重要性",
+        "描述/背景/影响",
+        "里程碑",
+        "里程碑事件"
+      ],
+      "fields": {
+        "关联二级领域": {
+          "type": "relation",
+          "aliases": [
+            "关联二级领域",
+            "關聯二級領域",
+            "Related sub-Area"
+          ],
+          "relationTarget": "二级领域"
+        },
+        "关联项目": {
+          "type": "relation",
+          "aliases": [
+            "关联项目",
+            "關聯專案",
+            "Related Projects"
+          ],
+          "relationTarget": "我的项目"
+        },
+        "创建时间": {
+          "type": "created_time",
+          "aliases": [
+            "创建时间",
+            "創建時間",
+            "Created Time",
+            "创建日期",
+            "Created Date"
+          ],
+          "relationTarget": null
+        },
+        "完成时间": {
+          "type": "date",
+          "aliases": [
+            "完成时间",
+            "完成時間",
+            "Completion Date",
+            "完成日期"
+          ],
+          "relationTarget": null
+        },
+        "描述/背景/影响": {
+          "type": "rich_text",
+          "aliases": [
+            "描述/背景/影响",
+            "描述/背景/影響",
+            "Description / Context / Impact"
+          ],
+          "relationTarget": null
+        },
+        "状态": {
+          "type": "status",
+          "aliases": [
+            "状态",
+            "狀態",
+            "Status"
+          ],
+          "relationTarget": null,
+          "options": {
+            "未开始": {
+              "aliases": [
+                "未开始",
+                "未開始",
+                "Not Started"
+              ],
+              "group": "to_do"
+            },
+            "进行中": {
+              "aliases": [
+                "进行中",
+                "進行中",
+                "In Progress"
+              ],
+              "group": "in_progress"
+            },
+            "已超越": {
+              "aliases": [
+                "已超越",
+                "Surpassed"
+              ],
+              "group": "complete"
+            },
+            "已完成": {
+              "aliases": [
+                "已完成",
+                "Completed"
+              ],
+              "group": "complete"
+            }
+          }
+        },
+        "距离今天": {
+          "type": "formula",
+          "aliases": [
+            "距离今天",
+            "距離今天",
+            "Days from Today"
+          ],
+          "relationTarget": null
+        },
+        "里程碑": {
+          "type": "title",
+          "aliases": [
+            "里程碑",
+            "Milestone",
+            "里程碑事件",
+            "重要事件",
+            "Name",
+            "名称"
+          ],
+          "relationTarget": null
+        },
+        "重要性": {
+          "type": "select",
+          "aliases": [
+            "重要性",
+            "Importance"
+          ],
+          "relationTarget": null,
+          "options": {
+            "重大突破": {
+              "aliases": [
+                "重大突破",
+                "Major Breakthrough"
+              ],
+              "group": null
+            },
+            "重要成果": {
+              "aliases": [
+                "重要成果",
+                "Important Achievement"
+              ],
+              "group": null
+            },
+            "常规进展": {
+              "aliases": [
+                "常规进展",
+                "常規進展",
+                "Regular Progress"
+              ],
+              "group": null
+            }
+          }
+        }
+      }
+    },
+    "二级领域": {
+      "key": "二级领域",
+      "migratable": true,
+      "step": 2,
+      "stepKey": "topic-projects",
+      "category": "core",
+      "skipReason": null,
+      "titles": [
+        "二级领域",
+        "FLO.W - 二级领域 DB · Max",
+        "FLO.W - 二級領域 DB · FT",
+        "FLO.W - sub-Area DB",
+        "FLO.W - 二级领域 DB",
+        "FLO.W - 二级领域 DB · Basic",
+        "FLOW - 二级领域 DB",
+        "FLOW - 二级领域",
+        "二级领域 DB",
+        "sub-Area DB"
+      ],
+      "signatureProps": [
+        "二级领域目标",
+        "FLO.W - 一级领域",
+        "FLOW - 一级领域",
+        "关联项目"
+      ],
+      "fields": {
+        "FLO.W - 一级领域": {
+          "type": "relation",
+          "aliases": [
+            "FLO.W - 一级领域",
+            "FLO.W - 一級領域",
+            "Area",
+            "FLOW - 一级领域",
+            "一级领域"
+          ],
+          "relationTarget": "一级领域"
+        },
+        "二级领域": {
+          "type": "title",
+          "aliases": [
+            "二级领域",
+            "二級領域",
+            "sub-Area",
+            "Name",
+            "名称"
+          ],
+          "relationTarget": null
+        },
+        "二级领域目标": {
+          "type": "rich_text",
+          "aliases": [
+            "二级领域目标",
+            "二級領域目標",
+            "sub-Area Goal"
+          ],
+          "relationTarget": null
+        },
+        "关联任务": {
+          "type": "relation",
+          "aliases": [
+            "关联任务",
+            "關聯任務",
+            "Related Tasks"
+          ],
+          "relationTarget": "我的任务"
+        },
+        "关联笔记": {
+          "type": "relation",
+          "aliases": [
+            "关联笔记",
+            "關聯筆記",
+            "Related Notes"
+          ],
+          "relationTarget": "我的笔记"
+        },
+        "关联笔记数": {
+          "type": "rollup",
+          "aliases": [
+            "关联笔记数",
+            "關聯筆記數",
+            "Note Count"
+          ],
+          "relationTarget": null
+        },
+        "关联里程碑": {
+          "type": "relation",
+          "aliases": [
+            "关联里程碑",
+            "關聯里程碑",
+            "Related Milestones"
+          ],
+          "relationTarget": "重要事件"
+        },
+        "关联阅读": {
+          "type": "relation",
+          "aliases": [
+            "关联阅读",
+            "關聯閱讀",
+            "Related Reading"
+          ],
+          "relationTarget": "信息港口"
+        },
+        "关联项目": {
+          "type": "relation",
+          "aliases": [
+            "关联项目",
+            "關聯專案",
+            "Related Projects"
+          ],
+          "relationTarget": "我的项目"
+        },
+        "未完成项目": {
+          "type": "formula",
+          "aliases": [
+            "未完成项目",
+            "未完成專案",
+            "Open Projects"
+          ],
+          "relationTarget": null
+        },
+        "最近编辑时间": {
+          "type": "formula",
+          "aliases": [
+            "最近编辑时间",
+            "最近編輯時間",
+            "Recent Edit Time"
+          ],
+          "relationTarget": null
+        },
+        "项目数量": {
+          "type": "rollup",
+          "aliases": [
+            "项目数量",
+            "專案數量",
+            "Project Count"
+          ],
+          "relationTarget": null
+        }
+      }
+    },
+    "一级领域": {
+      "key": "一级领域",
+      "migratable": true,
+      "step": 1,
+      "stepKey": "areas",
+      "category": "core",
+      "skipReason": null,
+      "titles": [
+        "一级领域",
+        "FLO.W - 一级领域 DB · Max",
+        "FLO.W - 一級領域 DB · FT",
+        "FLO.W - Area DB",
+        "FLO.W - 一级领域 DB",
+        "FLO.W - 一级领域 DB · Basic",
+        "FLOW - 一级领域 DB",
+        "一级领域 DB",
+        "Area DB"
+      ],
+      "signatureProps": [
+        "领域目标",
+        "领域描述",
+        "核心方向",
+        "领域缺口",
+        "领域校准"
+      ],
+      "fields": {
+        "FLO.W - 二级领域": {
+          "type": "relation",
+          "aliases": [
+            "FLO.W - 二级领域",
+            "FLO.W - 二級領域",
+            "sub-Area",
+            "FLOW - 二级领域",
+            "二级领域"
+          ],
+          "relationTarget": "二级领域"
+        },
+        "FLO.W - 我的笔记 DB": {
+          "type": "relation",
+          "aliases": [
+            "FLO.W - 我的笔记 DB",
+            "FLO.W - 我的筆記 DB",
+            "Related Notes",
+            "FLOW - 我的笔记 DB",
+            "关联笔记"
+          ],
+          "relationTarget": "我的笔记"
+        },
+        "FLO.W - 阅读管理 DB": {
+          "type": "relation",
+          "aliases": [
+            "FLO.W - 阅读管理 DB",
+            "FLO.W - 閱讀管理 DB",
+            "Related Reading",
+            "FLOW - 阅读管理 DB",
+            "关联阅读",
+            "信息港口"
+          ],
+          "relationTarget": "信息港口"
+        },
+        "一级领域": {
+          "type": "title",
+          "aliases": [
+            "一级领域",
+            "一級領域",
+            "Area",
+            "Name",
+            "名称",
+            "领域名称"
+          ],
+          "relationTarget": null
+        },
+        "上次编辑时间": {
+          "type": "last_edited_time",
+          "aliases": [
+            "上次编辑时间",
+            "上次編輯時間",
+            "Last Edited"
+          ],
+          "relationTarget": null
+        },
+        "关联条目最后编辑时间": {
+          "type": "formula",
+          "aliases": [
+            "关联条目最后编辑时间",
+            "關聯條目最後編輯時間",
+            "Related Items Last Edited"
+          ],
+          "relationTarget": null
+        },
+        "核心方向": {
+          "type": "rich_text",
+          "aliases": [
+            "核心方向",
+            "Core Direction"
+          ],
+          "relationTarget": null
+        },
+        "里程碑": {
+          "type": "formula",
+          "aliases": [
+            "里程碑",
+            "Milestones"
+          ],
+          "relationTarget": null
+        },
+        "未完成项目": {
+          "type": "formula",
+          "aliases": [
+            "未完成项目",
+            "未完成專案",
+            "Open Projects"
+          ],
+          "relationTarget": null
+        },
+        "领域描述": {
+          "type": "rich_text",
+          "aliases": [
+            "领域描述",
+            "領域描述",
+            "Area Description"
+          ],
+          "relationTarget": null
+        },
+        "领域校准": {
+          "type": "rich_text",
+          "aliases": [
+            "领域校准",
+            "領域校準",
+            "Area Calibration"
+          ],
+          "relationTarget": null
+        },
+        "领域目标": {
+          "type": "rich_text",
+          "aliases": [
+            "领域目标",
+            "領域目標",
+            "Area Goal"
+          ],
+          "relationTarget": null
+        },
+        "领域缺口": {
+          "type": "rich_text",
+          "aliases": [
+            "领域缺口",
+            "領域缺口",
+            "Area Gap"
+          ],
+          "relationTarget": null
+        }
+      }
+    },
+    "观影记录": {
+      "key": "观影记录",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "life",
+      "skipReason": "生活记录类数据库（观影/物品/订阅/游戏/习惯等）：不属于 FLO.W Obsidian 核心工作流对象，默认跳过以免污染核心库",
+      "titles": [
+        "观影记录",
+        "FLO.W -  观影记录 DB · Max",
+        "FLO.W - 觀影記錄 DB · FT",
+        "FLO.W - Watch History DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "物品管理": {
+      "key": "物品管理",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "life",
+      "skipReason": "生活记录类数据库（观影/物品/订阅/游戏/习惯等）：不属于 FLO.W Obsidian 核心工作流对象，默认跳过以免污染核心库",
+      "titles": [
+        "物品管理",
+        "FLO.W - 物品管理 DB · Max",
+        "FLO.W - 物品管理 DB · FT",
+        "FLO.W - Items DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "任务番茄": {
+      "key": "任务番茄",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "pomodoro",
+      "skipReason": "任务番茄计时流水库：FLO.W Obsidian 无独立番茄表，跳过迁移并自动剥离任务中的番茄关联",
+      "titles": [
+        "任务番茄",
+        "任务番茄数据库",
+        "任務番茄數據庫 - FT",
+        "Task Pomodoro DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "生活记录": {
+      "key": "生活记录",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "life",
+      "skipReason": "生活记录类数据库（观影/物品/订阅/游戏/习惯等）：不属于 FLO.W Obsidian 核心工作流对象，默认跳过以免污染核心库",
+      "titles": [
+        "生活记录",
+        "FLO.W - 生活记录 DB · Max",
+        "FLO.W - 生活記錄 DB · FT",
+        "FLO.W - Life Records DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "主创管理": {
+      "key": "主创管理",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "life",
+      "skipReason": "生活记录类数据库（观影/物品/订阅/游戏/习惯等）：不属于 FLO.W Obsidian 核心工作流对象，默认跳过以免污染核心库",
+      "titles": [
+        "主创管理",
+        "FLO.W - 主创管理 DB · Max",
+        "FLO.W - 主創管理 DB · FT",
+        "FLO.W - Creators DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "影视待看": {
+      "key": "影视待看",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "life",
+      "skipReason": "生活记录类数据库（观影/物品/订阅/游戏/习惯等）：不属于 FLO.W Obsidian 核心工作流对象，默认跳过以免污染核心库",
+      "titles": [
+        "影视待看",
+        "FLO.W - 影视待看 DB · Max",
+        "FLO.W - 影視待看 DB · FT",
+        "FLO.W - Watchlist DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "追映管理": {
+      "key": "追映管理",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "life",
+      "skipReason": "生活记录类数据库（观影/物品/订阅/游戏/习惯等）：不属于 FLO.W Obsidian 核心工作流对象，默认跳过以免污染核心库",
+      "titles": [
+        "追映管理",
+        "FLO.W - 追映管理 DB · Max",
+        "FLO.W - 追映管理 DB · FT",
+        "FLO.W - Tracking DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "观影报告": {
+      "key": "观影报告",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "report",
+      "skipReason": "Notion 瞭望塔公式报表库：Obsidian 端已由 FLO.W Core 原生报表与 23 个 .base 动态替代，跳过迁移",
+      "titles": [
+        "观影报告",
+        "FLO.W - 观影报告 DB · Max",
+        "FLO.W - 觀影報告 DB · FT",
+        "FLO.W - Watch Reports DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "心愿清单": {
+      "key": "心愿清单",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "life",
+      "skipReason": "生活记录类数据库（观影/物品/订阅/游戏/习惯等）：不属于 FLO.W Obsidian 核心工作流对象，默认跳过以免污染核心库",
+      "titles": [
+        "心愿清单",
+        "FLO.W - 心愿清单 DB · Max",
+        "FLO.W - 心願清單 DB · FT",
+        "FLO.W - Wishlist DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "收纳位置": {
+      "key": "收纳位置",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "life",
+      "skipReason": "生活记录类数据库（观影/物品/订阅/游戏/习惯等）：不属于 FLO.W Obsidian 核心工作流对象，默认跳过以免污染核心库",
+      "titles": [
+        "收纳位置",
+        "FLO.W - 收纳位置 DB · Max",
+        "FLO.W - 收納位置 DB · FT",
+        "FLO.W - Storage Locations DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "物品报告": {
+      "key": "物品报告",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "report",
+      "skipReason": "Notion 瞭望塔公式报表库：Obsidian 端已由 FLO.W Core 原生报表与 23 个 .base 动态替代，跳过迁移",
+      "titles": [
+        "物品报告",
+        "FLO.W  - 物品报告 DB · Max",
+        "FLO.W - 物品報告 DB · FT",
+        "FLO.W - Items Reports DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "订阅管理": {
+      "key": "订阅管理",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "life",
+      "skipReason": "生活记录类数据库（观影/物品/订阅/游戏/习惯等）：不属于 FLO.W Obsidian 核心工作流对象，默认跳过以免污染核心库",
+      "titles": [
+        "订阅管理",
+        "FLO.W - 订阅管理 DB · Max",
+        "FLO.W - 訂閱管理 DB · FT",
+        "FLO.W - Subscriptions DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "付费动态": {
+      "key": "付费动态",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "life",
+      "skipReason": "生活记录类数据库（观影/物品/订阅/游戏/习惯等）：不属于 FLO.W Obsidian 核心工作流对象，默认跳过以免污染核心库",
+      "titles": [
+        "付费动态",
+        "FLO.W - 付费动态 DB · Max",
+        "FLO.W - 付費動態 DB · FT",
+        "FLO.W - Payment History DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "订阅报告": {
+      "key": "订阅报告",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "report",
+      "skipReason": "Notion 瞭望塔公式报表库：Obsidian 端已由 FLO.W Core 原生报表与 23 个 .base 动态替代，跳过迁移",
+      "titles": [
+        "订阅报告",
+        "FLO.W  - 订阅报告 DB · Max",
+        "FLO.W - 訂閱報告 DB · FT",
+        "FLO.W - Subscription Reports DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "我的游戏": {
+      "key": "我的游戏",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "life",
+      "skipReason": "生活记录类数据库（观影/物品/订阅/游戏/习惯等）：不属于 FLO.W Obsidian 核心工作流对象，默认跳过以免污染核心库",
+      "titles": [
+        "我的游戏",
+        "FLO.W - 我的游戏 DB · Max",
+        "FLO.W - 我的遊戲 DB · FT",
+        "FLO.W - My Games DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "游戏报告": {
+      "key": "游戏报告",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "report",
+      "skipReason": "Notion 瞭望塔公式报表库：Obsidian 端已由 FLO.W Core 原生报表与 23 个 .base 动态替代，跳过迁移",
+      "titles": [
+        "游戏报告",
+        "FLO.W - 游戏报告 DB · Max",
+        "FLO.W - 遊戲報告 DB · FT",
+        "FLO.W - Games Reports DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "习惯打卡": {
+      "key": "习惯打卡",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "life",
+      "skipReason": "生活记录类数据库（观影/物品/订阅/游戏/习惯等）：不属于 FLO.W Obsidian 核心工作流对象，默认跳过以免污染核心库",
+      "titles": [
+        "习惯打卡",
+        "FLO.W - 习惯打卡 DB · Max",
+        "FLO.W - 習慣打卡 DB · FT",
+        "FLO.W - Habit Check-ins DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "习惯记录": {
+      "key": "习惯记录",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "life",
+      "skipReason": "生活记录类数据库（观影/物品/订阅/游戏/习惯等）：不属于 FLO.W Obsidian 核心工作流对象，默认跳过以免污染核心库",
+      "titles": [
+        "习惯记录",
+        "FLO.W - 习惯记录 DB · Max",
+        "FLO.W - 習慣記錄 DB · FT",
+        "FLO.W - Habit Records DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "重看记录": {
+      "key": "重看记录",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "life",
+      "skipReason": "生活记录类数据库（观影/物品/订阅/游戏/习惯等）：不属于 FLO.W Obsidian 核心工作流对象，默认跳过以免污染核心库",
+      "titles": [
+        "重看记录",
+        "重看記錄",
+        "Rewatch Records"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    },
+    "一级领域报告": {
+      "key": "一级领域报告",
+      "migratable": false,
+      "step": null,
+      "stepKey": null,
+      "category": "report",
+      "skipReason": "Notion 瞭望塔公式报表库：Obsidian 端已由 FLO.W Core 原生报表与 23 个 .base 动态替代，跳过迁移",
+      "titles": [
+        "一级领域报告",
+        "一级领域报告 DB",
+        "FLO.W - 一级领域报告 DB",
+        "FLO.W - 一级领域报告 DB · Max",
+        "FLO.W - 一級領域報告 DB · FT",
+        "FLO.W - Area Reports DB",
+        "FLOW - 一级领域报告 DB"
+      ],
+      "signatureProps": [],
+      "fields": {}
+    }
+  }
+}
