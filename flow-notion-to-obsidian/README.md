@@ -1,4 +1,4 @@
-# flow-notion-to-obsidian（v0.0.4）
+# flow-notion-to-obsidian（v0.0.5）
 
 > **使用前必读**：受限于不同 AI 模型的推理能力，开搬前请先核对盘点清单再确认执行；任何情况下都**严禁修改 `.obsidian/plugins/flow-core/` 插件本体代码**。优先推荐 **Opus 5.5**、**Astra 6.3**（国内/开源模型建议选用 **DeepSeek-V4.1-Flash** 或 **DeepSeek-V4-Pro**）；如需升级技能，在 WorkBuddy 左侧「专家·技能·连接器」→ 顶部「技能」→ 右上角「已安装」点「更新」即可。
 
@@ -63,12 +63,12 @@ node scripts/migrate.mjs discover --vault "/path/to/FLO.W-Vault" --root-page "ht
 # 默认推荐：一键单进程全跑（自动完成 Step 0–6 + 三态终检 verify，支持断点续跑与扩大任务范围补搬）
 node scripts/migrate.mjs run-all --vault "/path/to/FLO.W-Vault" --root-page "https://www.notion.so/your-core-data-page-id" --scope active
 
-# 查看实时搬运进度 / 跨平台打开目标库 / 清理搬家缓存 / 导出脱敏排障摘要 / 生成 GitHub Issue 反馈草稿
+# 查看实时搬运进度 / 跨平台打开目标库 / 清理搬家缓存 / 导出脱敏排障摘要 / 生成双通道脱敏反馈草稿
 node scripts/migrate.mjs status --vault "/path/to/FLO.W-Vault"
 node scripts/migrate.mjs open-vault --vault "/path/to/FLO.W-Vault"
 node scripts/migrate.mjs cleanup --vault "/path/to/FLO.W-Vault"
 node scripts/migrate.mjs diagnose --vault "/path/to/FLO.W-Vault"
-node scripts/migrate.mjs feedback --vault "/path/to/FLO.W-Vault" --title "简短标题" --summary "现象描述" --kind bug
+node scripts/migrate.mjs feedback --vault "/path/to/FLO.W-Vault" --title "简短标题" --summary "现象描述" --kind bug --channel auto --stage verify --client workbuddy
 
 # 可选分步模式（一步一确认 / 试搬 5 篇 / 精准单步或一键全撤回）
 node scripts/migrate.mjs discover --vault "/path/to/FLO.W-Vault" --root-page "https://www.notion.so/your-core-data-page-id" --apply
@@ -102,20 +102,22 @@ node scripts/migrate.mjs rollback --vault "/path/to/FLO.W-Vault" --all
   - 落盘自动通过 `fs.utimesSync` 恢复原 Notion 编辑时间，时间线视图天然有序；彻底清除同步块与引用块 `>` 内的 Notion 同步导航栏、各上下文 `/32hex?pvs=` 相对死链与空折叠壳（100% 保护含手写内容的引用块）；失败外站图片与不支持块输出阅读模式可见温和提示（零 S3 签名泄露）；
   - `verify` 三态终检准确区分「源项目本身未选领域（黄灯提醒、允许自动开库）」与「有领域却漏双写（红灯阻断）」，全后缀覆盖 `.md`/文档双链、普通 Markdown 链接、尖括号与 URL 编码附件引用，精准消除多余附件误报，进度实时上报 `running`。
 
-## 问题与建议反馈
+## 问题与建议反馈（GitHub Issue ＋ 免登录飞书表单双通道）
 
-迁移过程中遇到异常、结果不符合预期或有改进建议，统一在 GitHub Issue 反馈（邮箱仅用于订单售后）：
+迁移过程中遇到异常、搬完结果不符合预期或有改进建议，提供两条脱敏反馈通道（邮箱仅用于订单售后）：
 
-- **Issue 入口**：`https://github.com/eryidebiji/flow-core-issues`（标题自动带 `[迁移]` 前缀）
-- **通过命令行生成脱敏草稿与一键预填链接**（`--vault` 可选，未开始搬家或卡在环境安装阶段也可直接使用；默认仅生成预览草稿与链接，不会自动外发）：
+- **通道 1：GitHub Issue（有 GitHub 账号/环境推荐）**：`https://github.com/eryidebiji/flow-core-issues`（标题自动带 `[迁移]` 前缀）
+- **通道 2：免登录飞书表单（无 GitHub 账号或不便访问 GitHub 时）**：`https://h9ttbgjzk5.feishu.cn/share/base/shrcn8nGhIy6nWVRHPxQq8dheuf`（免登录可填，匿名提交）
+- **AI 4 项归纳清单**：无论走哪条通道，在生成并展示反馈草稿前，AI 助手会先归纳 ① 卡在哪一步与已尝试动作、② 预期结果与实际表现、③ 共性结构或网络特征（特殊块、改名列、限流或代理降级）、④ 隐私红线自检（剔除笔记标题、正文摘录、真实库名、Notion 链接、Token 与本机用户名），确认后再提交。
+- **通过命令行生成脱敏草稿与填写模板**（`--vault` 可选，未开始搬家或卡在环境安装阶段也可直接使用；默认仅生成预览草稿，不会自动外发）：
 
 ```bash
-# 生成脱敏草稿预览与浏览器一键预填链接（未建库时可省略 --vault）
-node scripts/migrate.mjs feedback --title "搬运时遇到异常" --summary "简短描述现象与复现步骤" --kind bug
+# 默认 auto：同时生成 GitHub 一键预填链接与免登录飞书表单 8 题可直接复制粘贴的填写模板
+node scripts/migrate.mjs feedback --title "安装 ntn 时超时" --summary "简短描述现象与已尝试动作" --kind bug --stage env --client workbuddy
 
-# 已建库时附带迁移诊断摘要（或提功能建议用 --kind feature）
-node scripts/migrate.mjs feedback --vault "/path/to/FLO.W-Vault" --title "希望支持某项选项" --summary "具体建议" --kind feature
+# 已建库时附带高信号脱敏诊断指纹（无 GitHub 账号可加 --channel feishu 聚焦免登录飞书表单）
+node scripts/migrate.mjs feedback --vault "/path/to/FLO.W-Vault" --title "搬完后有红黄灯" --summary "现象与共性特征" --stage verify --client workbuddy --channel feishu
 
-# 如本机已登录 gh CLI，预览确认无误后可显式加 --submit --confirmed 直发
-node scripts/migrate.mjs feedback --vault "/path/to/FLO.W-Vault" --title "搬运时遇到异常" --summary "简短描述现象" --kind bug --submit --confirmed
+# 如本机已登录 gh CLI 且走 GitHub 通道，预览确认无误后可显式加 --submit --confirmed 直发
+node scripts/migrate.mjs feedback --vault "/path/to/FLO.W-Vault" --title "搬运时遇到异常" --summary "具体现象与共性特征" --kind bug --submit --confirmed
 ```

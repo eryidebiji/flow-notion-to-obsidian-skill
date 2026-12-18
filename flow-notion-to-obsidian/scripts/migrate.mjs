@@ -52,21 +52,68 @@ import {
   findPropertyInSchema as findPropertyInSchemaV3,
   findPropertyMatchInSchema
 } from "./lib/schema-engine.mjs";
-import { printVerifyVerdictBlockV3, runVerifyV3 } from "./lib/verify-v3.mjs";
+import { aggregateVerifyRuleCounts, printVerifyVerdictBlockV3, runVerifyV3 } from "./lib/verify-v3.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const BASELINE_PATH = path.resolve(__dirname, "../references/notion-schema-baseline.json");
 
-const TOOL_VERSION = "0.0.4";
+const TOOL_VERSION = "0.0.5";
 const FEEDBACK_GITHUB_REPO = "eryidebiji/flow-core-issues";
 const FEEDBACK_GITHUB_URL = "https://github.com/eryidebiji/flow-core-issues";
+const FEEDBACK_FEISHU_FORM_URL = "https://h9ttbgjzk5.feishu.cn/share/base/shrcn8nGhIy6nWVRHPxQq8dheuf";
 const FEEDBACK_TITLE_PREFIX = "[迁移]";
 const FEEDBACK_MAX_PREFILL_URL_LENGTH = 6000;
 const FEEDBACK_KIND_META = {
   bug: { label: "bug", zh: "问题反馈" },
   feature: { label: "feature", zh: "功能建议" }
 };
+const FEEDBACK_CHANNELS = new Set(["auto", "github", "feishu"]);
+const FEEDBACK_STAGE_LABELS = {
+  env: "装环境与 ntn 登录",
+  doctor: "体检与盘点清单",
+  run: "搬运中（含限流或断网）",
+  verify: "终检红黄灯或开库",
+  assets: "补图或撤回",
+  other: "其他或功能建议"
+};
+const FEEDBACK_ISSUE_TYPE_LABELS = {
+  error: "迁移报错或卡住",
+  deviation: "搬完偏差或红黄灯",
+  env: "环境安装与登录问题",
+  feature: "功能或体验建议"
+};
+const FEEDBACK_CLIENTS = new Set(["workbuddy", "codex", "claudian", "claude-code", "cursor", "cli", "other"]);
+const PUBLIC_ASSET_DOMAIN_WHITELIST = new Set([
+  "mmbiz.qpic.cn",
+  "cdn.sspai.com",
+  "picx.zhimg.com",
+  "pic1.zhimg.com",
+  "pic2.zhimg.com",
+  "pic3.zhimg.com",
+  "pic4.zhimg.com",
+  "pbs.twimg.com",
+  "raw.githubusercontent.com",
+  "user-images.githubusercontent.com",
+  "i0.hdslb.com",
+  "i1.hdslb.com",
+  "i2.hdslb.com"
+]);
+const STANDARD_CORE_DB_KEYS = new Set([
+  "一级领域",
+  "二级领域",
+  "我的项目",
+  "我的任务",
+  "我的笔记",
+  "笔记速录",
+  "里程碑",
+  "重要事件",
+  "选题管理",
+  "信息港口",
+  "摘录管理",
+  "来源索引",
+  "书单分类"
+]);
 const NOTION_API_VERSION = process.env.NOTION_API_VERSION || "2026-12-01";
 const MIN_NODE_MAJOR = 18;
 const STATE_DIR_NAME = ".flow-migration";
@@ -225,8 +272,8 @@ function printHelp() {
   cleanup  --vault <库路径> [--keep-receipt]
                                             搬完满意后一键清理隐藏的 .flow-migration 临时缓存与本机预演临时目录
   diagnose --vault <库路径>                 只读生成完全脱敏的排障摘要（无笔记标题、无私密路径、无 Token）
-  feedback [--vault <库路径>] --title <简短标题> [--summary <问题描述>] [--kind bug|feature] [--submit --confirmed]
-                                            生成脱敏 GitHub Issue 反馈草稿与一键预填链接（默认仅预览，加 --submit --confirmed 且本机已登录 gh 才直发）
+  feedback [--vault <库路径>] --title <简短标题> [--summary <问题描述>] [--kind bug|feature] [--channel auto|github|feishu] [--stage env|doctor|run|verify|assets|other] [--client workbuddy|codex|claudian|claude-code|cursor|cli|other] [--issue-type error|deviation|env|feature] [--submit --confirmed]
+                                            生成脱敏反馈草稿（支持 GitHub Issue 预填链接与免登录飞书表单 8 题模板；默认仅预览，加 --submit --confirmed 且本机已登录 gh 才直发）
 
 步骤编号与别名：
   0  discover        工作区只读盘点
@@ -261,6 +308,13 @@ function printHelp() {
   --title <简短标题>            配合 feedback 使用：反馈标题（自动补充 [迁移] 前缀）
   --summary <问题描述>          配合 feedback 使用：简短现象描述或改进建议
   --kind <bug|feature>          配合 feedback 使用：反馈类型，默认 bug（对应 GitHub 标签 bug / feature）
+  --channel <auto|github|feishu> 配合 feedback 使用：反馈通道，默认 auto（同时输出 GitHub 预填与飞书表单模板；feishu 仅走免登录飞书表单）
+  --stage <env|doctor|run|verify|assets|other>
+                                配合 feedback 使用：映射到飞书表单第 2 题「卡在哪个阶段」
+  --client <workbuddy|codex|claudian|claude-code|cursor|cli|other>
+                                标识当前 AI 工具，自动映射系统与工具组合
+  --issue-type <error|deviation|env|feature>
+                                配合 feedback 使用：映射到飞书表单第 1 题「反馈类型」
   --submit                      配合 feedback 使用：尝试经本机已登录 gh CLI 提交（必须同时传 --confirmed）
   --confirmed                   配合 feedback --submit 使用：确认用户已预览脱敏草稿并明确同意提交
 
@@ -299,6 +353,10 @@ function parseArgs(argv) {
     title: null,
     summary: null,
     kind: "bug",
+    channel: "auto",
+    stage: null,
+    client: null,
+    issueType: null,
     submit: false,
     confirmed: false,
     version: false,
@@ -435,6 +493,58 @@ function parseArgs(argv) {
       const val = arg.slice("--kind=".length).toLowerCase();
       if (!["bug", "feature"].includes(val)) throw new Error("--kind 仅支持 bug / feature");
       result.kind = val;
+      i += 1;
+    } else if (arg === "--channel") {
+      const val = String(argv[i + 1] ?? "auto").toLowerCase();
+      if (!FEEDBACK_CHANNELS.has(val)) throw new Error("--channel 仅支持 auto / github / feishu");
+      result.channel = val;
+      i += 2;
+    } else if (arg.startsWith("--channel=")) {
+      const val = arg.slice("--channel=".length).toLowerCase();
+      if (!FEEDBACK_CHANNELS.has(val)) throw new Error("--channel 仅支持 auto / github / feishu");
+      result.channel = val;
+      i += 1;
+    } else if (arg === "--stage") {
+      const val = String(argv[i + 1] ?? "").toLowerCase();
+      if (!Object.prototype.hasOwnProperty.call(FEEDBACK_STAGE_LABELS, val)) {
+        throw new Error("--stage 仅支持 env / doctor / run / verify / assets / other");
+      }
+      result.stage = val;
+      i += 2;
+    } else if (arg.startsWith("--stage=")) {
+      const val = arg.slice("--stage=".length).toLowerCase();
+      if (!Object.prototype.hasOwnProperty.call(FEEDBACK_STAGE_LABELS, val)) {
+        throw new Error("--stage 仅支持 env / doctor / run / verify / assets / other");
+      }
+      result.stage = val;
+      i += 1;
+    } else if (arg === "--client") {
+      const val = String(argv[i + 1] ?? "").toLowerCase();
+      if (!FEEDBACK_CLIENTS.has(val)) {
+        throw new Error("--client 仅支持 workbuddy / codex / claudian / claude-code / cursor / cli / other");
+      }
+      result.client = val;
+      i += 2;
+    } else if (arg.startsWith("--client=")) {
+      const val = arg.slice("--client=".length).toLowerCase();
+      if (!FEEDBACK_CLIENTS.has(val)) {
+        throw new Error("--client 仅支持 workbuddy / codex / claudian / claude-code / cursor / cli / other");
+      }
+      result.client = val;
+      i += 1;
+    } else if (arg === "--issue-type") {
+      const val = String(argv[i + 1] ?? "").toLowerCase();
+      if (!Object.prototype.hasOwnProperty.call(FEEDBACK_ISSUE_TYPE_LABELS, val)) {
+        throw new Error("--issue-type 仅支持 error / deviation / env / feature");
+      }
+      result.issueType = val;
+      i += 2;
+    } else if (arg.startsWith("--issue-type=")) {
+      const val = arg.slice("--issue-type=".length).toLowerCase();
+      if (!Object.prototype.hasOwnProperty.call(FEEDBACK_ISSUE_TYPE_LABELS, val)) {
+        throw new Error("--issue-type 仅支持 error / deviation / env / feature");
+      }
+      result.issueType = val;
       i += 1;
     } else if (arg === "--submit") {
       result.submit = true;
@@ -1051,7 +1161,20 @@ class NtnReadOnlyClient {
         : 250;
     this._lastRequestAt = 0;
     this._globalPauseUntil = 0;
-    this.stats = { apiCalls: 0, retries: 0 };
+    this.stats = {
+      apiCalls: 0,
+      retries: 0,
+      cliCalls: 0,
+      rateLimit429Count: 0,
+      serviceUnavailable5xxCount: 0
+    };
+    this._flushedTelemetry = {
+      http2Calls: 0,
+      http1Calls: 0,
+      cliCalls: 0,
+      rateLimit429Count: 0,
+      serviceUnavailable5xxCount: 0
+    };
 
     // 传输层初始化：按 NOTION_API_TOKEN → macOS Keychain(notion-cli) → auth.json → token 优先级
     // 内存复用本机 ntn 同源只读凭证；当 transport=auto 且本地可读到有效凭证时，无论是否存在代理环境变量，
@@ -1059,6 +1182,7 @@ class NtnReadOnlyClient {
     this.requestedTransport = transport;
     this.http2Transport = null;
     this.activeTransport = "cli";
+    this.fallbackReason = transport === "cli" ? "explicit_cli" : "none";
     this.proxyAutoDowngraded = false;
     this.networkProbeDowngraded = false;
     this.networkProbeReason = "";
@@ -1077,6 +1201,8 @@ class NtnReadOnlyClient {
         });
         this.activeTransport = "http2";
         this.tokenSource = resolved.source;
+      } else {
+        this.fallbackReason = "no_local_token";
       }
     }
   }
@@ -1103,7 +1229,42 @@ class NtnReadOnlyClient {
     this.proxyAutoDowngraded = true;
     this.networkProbeDowngraded = true;
     this.networkProbeReason = String(reason || "");
+    this.fallbackReason = /proxy|timeout|ETIMEDOUT|超时/i.test(this.networkProbeReason)
+      ? "proxy_timeout"
+      : "network_error";
     this._probeDone = true;
+  }
+
+  flushTelemetryDelta() {
+    const h2Stats = this.http2Transport?.stats || {};
+    const cur = {
+      http2Calls: Number(h2Stats.h2Calls) || 0,
+      http1Calls: Number(h2Stats.h1Calls) || 0,
+      cliCalls: Number(this.stats.cliCalls) || 0,
+      rateLimit429Count: (Number(h2Stats.rateLimit429Count) || 0) + (Number(this.stats.rateLimit429Count) || 0),
+      serviceUnavailable5xxCount:
+        (Number(h2Stats.serviceUnavailable5xxCount) || 0) + (Number(this.stats.serviceUnavailable5xxCount) || 0)
+    };
+    const delta = {
+      http2Calls: Math.max(0, cur.http2Calls - this._flushedTelemetry.http2Calls),
+      http1Calls: Math.max(0, cur.http1Calls - this._flushedTelemetry.http1Calls),
+      cliCalls: Math.max(0, cur.cliCalls - this._flushedTelemetry.cliCalls),
+      rateLimit429Count: Math.max(0, cur.rateLimit429Count - this._flushedTelemetry.rateLimit429Count),
+      serviceUnavailable5xxCount: Math.max(
+        0,
+        cur.serviceUnavailable5xxCount - this._flushedTelemetry.serviceUnavailable5xxCount
+      )
+    };
+    this._flushedTelemetry = cur;
+    let effectiveTransport = this.activeTransport;
+    if (effectiveTransport === "http2" && this.http2Transport?._h2Failed) {
+      effectiveTransport = "http1";
+    }
+    return {
+      effectiveTransport,
+      fallbackReason: this.fallbackReason || "none",
+      ...delta
+    };
   }
 
   /**
@@ -1223,6 +1384,7 @@ class NtnReadOnlyClient {
     const httpMe = probe.data;
     const cmp = compareNotionIdentities(cliWho.data, httpMe);
     if (!cmp.consistent) {
+      this.fallbackReason = "identity_mismatch";
       return {
         ok: false,
         consistent: false,
@@ -1337,6 +1499,7 @@ class NtnReadOnlyClient {
     while (true) {
       await this._pace();
       this.stats.apiCalls += 1;
+      this.stats.cliCalls += 1;
       const res = spawnNtnSync(this.ntnBin, args, {
         encoding: "utf8",
         env: this.env,
@@ -1368,6 +1531,11 @@ class NtnReadOnlyClient {
         const parsed = extractJsonFromStdout(stdout);
         if (parsed && parsed.object === "error") {
           const cls = classifyApiFailure(0, stderr, stdout, parsed);
+          if (cls.httpStatus === 429 || cls.httpStatus === 529 || cls.code === "rate_limited" || cls.code === "service_overload") {
+            this.stats.rateLimit429Count += 1;
+          } else if (cls.httpStatus >= 500) {
+            this.stats.serviceUnavailable5xxCount += 1;
+          }
           if (cls.isBlocked) {
             throw makeApiError(
               `Notion API 连接已被封禁（public_api_request_blocked），已立即熔断停止：${redactSecrets(parsed.message || "", this.authCtx)}`,
@@ -1395,6 +1563,11 @@ class NtnReadOnlyClient {
 
       const parsedErr = tryParseErrorJson(stderr, stdout);
       const cls = classifyApiFailure(res.status, stderr, stdout, parsedErr);
+      if (cls.httpStatus === 429 || cls.httpStatus === 529 || cls.code === "rate_limited" || cls.code === "service_overload") {
+        this.stats.rateLimit429Count += 1;
+      } else if (cls.httpStatus >= 500) {
+        this.stats.serviceUnavailable5xxCount += 1;
+      }
       if (cls.isBlocked) {
         throw makeApiError(
           `Notion API 连接已被封禁（public_api_request_blocked），已立即熔断停止：${redactSecrets((stderr || stdout).trim(), this.authCtx)}`,
@@ -1953,6 +2126,215 @@ function cacheDirPath(vaultPath) {
   return path.join(stateDirPath(vaultPath), CACHE_DIR_NAME);
 }
 
+function createDefaultTelemetry() {
+  return {
+    effectiveTransport: "unknown",
+    fallbackReason: "none",
+    http2Calls: 0,
+    http1Calls: 0,
+    cliCalls: 0,
+    rateLimit429Count: 0,
+    serviceUnavailable5xxCount: 0,
+    totalDurationSec: 0,
+    resumeCount: 0,
+    ast: {
+      tablesConverted: 0,
+      navBarsRemoved: 0,
+      unknownButtonsDropped: 0,
+      dbShellsRemoved: 0,
+      templateCalloutsRemoved: 0
+    },
+    specialBlocks: {},
+    lastCommand: null,
+    lastNextAction: null,
+    lastExitCode: null,
+    clientHint: "unknown"
+  };
+}
+
+function ensureTelemetry(state) {
+  if (!state || typeof state !== "object") return createDefaultTelemetry();
+  if (!state.telemetry || typeof state.telemetry !== "object") {
+    state.telemetry = createDefaultTelemetry();
+  }
+  const t = state.telemetry;
+  if (!t.ast || typeof t.ast !== "object") {
+    t.ast = createDefaultTelemetry().ast;
+  }
+  if (!t.specialBlocks || typeof t.specialBlocks !== "object") {
+    t.specialBlocks = {};
+  }
+  return t;
+}
+
+function detectClientHint(args = null, env = process.env) {
+  const explicit = String(args?.client || "").trim().toLowerCase();
+  if (explicit && FEEDBACK_CLIENTS.has(explicit)) return explicit;
+  const envClient = String(env?.FLOW_MIGRATE_CLIENT || "").trim().toLowerCase();
+  if (envClient && FEEDBACK_CLIENTS.has(envClient)) return envClient;
+  if (env?.WORKBUDDY_VERSION || env?.WORKBUDDY_APP || env?.WORKBUDDY_SESSION_ID) return "workbuddy";
+  if (env?.CLAUDECODE || env?.CLAUDE_CODE || env?.CLAUDE_CODE_ENTRYPOINT) return "claude-code";
+  if (env?.CODEX_SANDBOX || env?.CODEX_THREAD_ID || env?.CODEX_CI) return "codex";
+  if (env?.CURSOR_TRACE_ID || env?.CURSOR_SESSION_ID) return "cursor";
+  return "unknown";
+}
+
+function extractStandardErrorCode(errOrItem) {
+  if (!errOrItem) return "OTHER";
+  const directCode = String(errOrItem.errorCode || "").trim().toUpperCase();
+  if (directCode) return directCode;
+
+  const code = String(errOrItem.code || "").trim().toLowerCase();
+  const status = Number(errOrItem.httpStatus);
+  const reason = String(errOrItem.reason || errOrItem.message || "");
+
+  if (errOrItem.isBlocked || code === "public_api_request_blocked" || /public_api_request_blocked/i.test(reason)) {
+    return "BLOCKED";
+  }
+  if (status === 429 || code === "rate_limited" || /\b429\b|rate_limited|too many requests/i.test(reason)) {
+    return "HTTP_429";
+  }
+  if (status === 529 || code === "service_overload" || /\b529\b|service_overload/i.test(reason)) {
+    return "HTTP_529";
+  }
+  if ((Number.isFinite(status) && status >= 500 && status < 600) || /\b50[0234]\b|service_unavailable|bad gateway|gateway timeout|internal_server_error|ntn_exit_5_transient|transient_error/i.test(`${code} ${reason}`)) {
+    if (status === 500 || /\b500\b/.test(reason)) return "HTTP_500";
+    if (status === 502 || /\b502\b/.test(reason)) return "HTTP_502";
+    if (status === 504 || /\b504\b/.test(reason)) return "HTTP_504";
+    return "HTTP_503";
+  }
+  if (status === 404 || code === "object_not_found" || /\b404\b|object_not_found/i.test(reason)) {
+    return "HTTP_404";
+  }
+  if (status === 403 || code === "restricted_resource" || /\b403\b|restricted_resource/i.test(reason)) {
+    return "HTTP_403";
+  }
+  if (status === 400 || code === "validation_error" || code === "unsupported_block" || /\b400\b|validation_error|unsupported_block/i.test(reason)) {
+    return "HTTP_400";
+  }
+  if (code === "etimedout" || /ETIMEDOUT|timeout|timed out|超时/i.test(reason)) {
+    return "TIMEOUT";
+  }
+  if (code === "econnreset" || code === "econnrefused" || code === "enotfound" || code === "network_error" || /ECONNRESET|ECONNREFUSED|ENOTFOUND|network_error|网络失败/i.test(reason)) {
+    return "NETWORK";
+  }
+  return "OTHER";
+}
+
+function recordCtxSpecialBlock(ctx, blockType) {
+  if (!ctx) return;
+  if (!ctx.astStats || typeof ctx.astStats !== "object") ctx.astStats = {};
+  if (!ctx.astStats.specialBlocks || typeof ctx.astStats.specialBlocks !== "object") {
+    ctx.astStats.specialBlocks = {};
+  }
+  const key = String(blockType || "unsupported")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, "_")
+    .slice(0, 40) || "unsupported";
+  ctx.astStats.specialBlocks[key] = (ctx.astStats.specialBlocks[key] || 0) + 1;
+}
+
+const TELEMETRY_AST_KEYS = [
+  "tablesConverted",
+  "navBarsRemoved",
+  "unknownButtonsDropped",
+  "dbShellsRemoved",
+  "templateCalloutsRemoved"
+];
+
+function mergeTelemetryIntoState(
+  state,
+  {
+    client = null,
+    astStats = null,
+    flushedAst = null,
+    durationSec = 0,
+    isResume = false,
+    command = null,
+    nextAction = null,
+    exitCode = null,
+    clientHint = null,
+    transportOverride = null,
+    fallbackReasonOverride = null
+  } = {}
+) {
+  if (!state || typeof state !== "object") return;
+  const t = ensureTelemetry(state);
+
+  if (client && typeof client.flushTelemetryDelta === "function") {
+    const d = client.flushTelemetryDelta();
+    if (d.effectiveTransport && d.effectiveTransport !== "unknown") {
+      t.effectiveTransport = d.effectiveTransport;
+    }
+    if (d.fallbackReason && d.fallbackReason !== "none") {
+      t.fallbackReason = d.fallbackReason;
+    } else if (!t.fallbackReason) {
+      t.fallbackReason = "none";
+    }
+    t.http2Calls = (Number(t.http2Calls) || 0) + d.http2Calls;
+    t.http1Calls = (Number(t.http1Calls) || 0) + d.http1Calls;
+    t.cliCalls = (Number(t.cliCalls) || 0) + d.cliCalls;
+    t.rateLimit429Count = (Number(t.rateLimit429Count) || 0) + d.rateLimit429Count;
+    t.serviceUnavailable5xxCount = (Number(t.serviceUnavailable5xxCount) || 0) + d.serviceUnavailable5xxCount;
+  }
+
+  if (transportOverride) {
+    t.effectiveTransport = transportOverride;
+  }
+  if (fallbackReasonOverride) {
+    t.fallbackReason = fallbackReasonOverride;
+  }
+
+  if (astStats && typeof astStats === "object") {
+    const prev = flushedAst || {};
+    for (const k of TELEMETRY_AST_KEYS) {
+      const curVal = Number(astStats[k]) || 0;
+      const prevVal = Number(prev[k]) || 0;
+      const delta = Math.max(0, curVal - prevVal);
+      if (delta > 0) {
+        t.ast[k] = (Number(t.ast[k]) || 0) + delta;
+      }
+      if (flushedAst) flushedAst[k] = curVal;
+    }
+    const sb = astStats.specialBlocks;
+    if (sb && typeof sb === "object") {
+      const prevSb = (flushedAst && flushedAst.specialBlocks) || {};
+      if (flushedAst && !flushedAst.specialBlocks) flushedAst.specialBlocks = {};
+      for (const [bk, bCount] of Object.entries(sb)) {
+        const curB = Number(bCount) || 0;
+        const prevB = Number(prevSb[bk]) || 0;
+        const delta = Math.max(0, curB - prevB);
+        if (delta > 0) {
+          t.specialBlocks[bk] = (Number(t.specialBlocks[bk]) || 0) + delta;
+        }
+        if (flushedAst) flushedAst.specialBlocks[bk] = curB;
+      }
+    }
+  }
+
+  if (Number.isFinite(Number(durationSec)) && Number(durationSec) > 0) {
+    t.totalDurationSec = Number(((Number(t.totalDurationSec) || 0) + Number(durationSec)).toFixed(1));
+  }
+  if (isResume) {
+    t.resumeCount = (Number(t.resumeCount) || 0) + 1;
+  }
+  if (command) {
+    t.lastCommand = String(command);
+  }
+  if (nextAction) {
+    t.lastNextAction = String(nextAction);
+  }
+  if (exitCode !== null && exitCode !== undefined && Number.isFinite(Number(exitCode))) {
+    t.lastExitCode = Number(exitCode);
+  }
+  if (clientHint && clientHint !== "unknown") {
+    t.clientHint = String(clientHint);
+  } else if (!t.clientHint) {
+    t.clientHint = "unknown";
+  }
+}
+
 function createInitialState(vaultPath) {
   return {
     version: "1.0.40-migration-v3",
@@ -1966,7 +2348,8 @@ function createInitialState(vaultPath) {
     notionIdMap: {},
     assetHashes: {},
     pendingAssets: {},
-    trippedAssetDomains: {}
+    trippedAssetDomains: {},
+    telemetry: createDefaultTelemetry()
   };
 }
 
@@ -3482,7 +3865,14 @@ async function cleanNotionV2Markdown(rawMd, ctx, { pageId, relPath, title = null
 
   if (ctx.astStats) {
     for (const [k, v] of Object.entries(astResult.stats || {})) {
-      ctx.astStats[k] = (ctx.astStats[k] || 0) + v;
+      if (k === "specialBlocks" && v && typeof v === "object") {
+        if (!ctx.astStats.specialBlocks) ctx.astStats.specialBlocks = {};
+        for (const [bk, bv] of Object.entries(v)) {
+          ctx.astStats.specialBlocks[bk] = (ctx.astStats.specialBlocks[bk] || 0) + (Number(bv) || 0);
+        }
+      } else if (typeof v === "number") {
+        ctx.astStats[k] = (ctx.astStats[k] || 0) + v;
+      }
     }
   }
 
@@ -3686,6 +4076,7 @@ async function fetchAndRenderPageBody(pageId, relPath, ctx, { title = null } = {
       }
       // 遇到 ai_block is not supported 或其他不支持块错误，平滑降级到 Block API（带单块容错）
       if (err.code === "unsupported_block") {
+        recordCtxSpecialBlock(ctx, /ai_block/i.test(String(err.message || "")) ? "ai_block" : "unsupported_block");
         ctx.warnings.push(`页面「${displayTitle}」含不支持块（${err.code}），已自动降级为逐块容错拉取`);
         const blocks = await ctx.client.listBlockChildren(pageId, 0, ctx.warnings);
         return renderBlocksToMarkdown(blocks, ctx, { pageId, relPath, title: displayTitle });
@@ -3705,6 +4096,7 @@ async function fetchAndRenderPageBody(pageId, relPath, ctx, { title = null } = {
 
   if (Array.isArray(mdResp?.unknown_block_ids) && mdResp.unknown_block_ids.length > 0) {
     if (mdResp.unknown_block_ids.length > MAX_UNKNOWN_BLOCKS && ctx.client) {
+      recordCtxSpecialBlock(ctx, "unknown_block_ids_truncated");
       ctx.warnings.push(
         `页面「${displayTitle}」截断块数（${mdResp.unknown_block_ids.length}）超 500 上限，自动降级 Block API 双轨补全`
       );
@@ -3752,6 +4144,7 @@ async function fetchAndRenderPageBody(pageId, relPath, ctx, { title = null } = {
         if (subErr.isBlocked) throw subErr;
         // 遇到 unsupported_block / ai_block / tweet 时尝试单块 Block API 兜底提取
         if (subErr.code === "unsupported_block" && ctx.client) {
+          recordCtxSpecialBlock(ctx, /ai_block/i.test(String(subErr.message || "")) ? "ai_block" : "unsupported_block");
           try {
             const subBlocks = await ctx.client.listBlockChildren(ubId, 0, ctx.warnings);
             const fallbackRendered = await renderBlocksToMarkdown(subBlocks, ctx, { pageId, relPath, title: displayTitle });
@@ -3782,6 +4175,9 @@ async function fetchAndRenderPageBody(pageId, relPath, ctx, { title = null } = {
       }
     }
     if (queue.length > 0) hitBfsLimit = true;
+    if (hitBfsLimit) {
+      recordCtxSpecialBlock(ctx, "unknown_block_ids_truncated");
+    }
   }
 
   // 持久化补拉结果元信息至 md_*.json，供 verify-v3 精准区分「真超长截断」与「个别引用子块无权访问」
@@ -4451,6 +4847,27 @@ async function cmdDoctor(args) {
                 : "env_missing_fix_prereqs";
 
   const exitCode = hasError ? 1 : nonEmptyBlocked ? 2 : 0;
+  // 若目标库已有 .flow-migration/state.json，仅增量更新轻量 telemetry；绝不向空白库创建 .flow-migration 目录
+  if (existingState) {
+    try {
+      mergeTelemetryIntoState(existingState, {
+        client: ntnClient,
+        transportOverride: idCheck?.transport || null,
+        fallbackReasonOverride: identityMismatch
+          ? "identity_mismatch"
+          : networkProxyError
+            ? "proxy_timeout"
+            : null,
+        command: "doctor",
+        nextAction,
+        exitCode,
+        clientHint: detectClientHint(args)
+      });
+      writeState(vaultPath, existingState);
+    } catch {
+      // ignore telemetry write error
+    }
+  }
   printStructuredSummary({
     command: "doctor",
     status: hasError ? "error" : nonEmptyBlocked ? "warn" : "ok",
@@ -4898,6 +5315,18 @@ async function cmdDiscover(args) {
       writtenAttachments: [],
       createdDirs: []
     };
+    const discoverNextAction =
+      dashboardHint && migratableCount < 3
+        ? "wrong_root_page_suggest_core_data"
+        : "discover_applied_confirm_step_0";
+    mergeTelemetryIntoState(state, {
+      client,
+      transportOverride: idCheck?.transport || null,
+      command: "discover",
+      nextAction: discoverNextAction,
+      exitCode: 0,
+      clientHint: detectClientHint(args)
+    });
     writeState(vaultPath, state);
     writeCache(vaultPath, "discovery_raw", subtreeScan);
     console.log(`\n盘点结果已保存至 ${STATE_DIR_NAME}/${STATE_FILE_NAME}。`);
@@ -5136,6 +5565,12 @@ function saveStepCheckpoint(ctx, { finalStatus = null, force = false } = {}) {
     remainingByLimit: ctx.remainingByLimit,
     itemCount: ctx.completedPageIds.size
   };
+  mergeTelemetryIntoState(ctx.state, {
+    client: ctx.client,
+    astStats: ctx.astStats,
+    flushedAst: ctx.flushedAst,
+    clientHint: detectClientHint(ctx.args)
+  });
   writeState(ctx.vaultPath, ctx.state);
 }
 
@@ -5196,6 +5631,7 @@ function makeStepContext(
     skippedItems: [],
     plannedEntries: [],
     astStats: {},
+    flushedAst: {},
     lastCheckpointAt: Date.now(),
     sinceLastCheckpoint: 0,
     appliedScope: null,
@@ -5289,6 +5725,8 @@ async function runPageItemsConcurrently(ctx, itemSpecs, { concurrency = null } =
             title,
             stage: "apply",
             reason: redactSecrets(err.message, ctx.authCtx),
+            errorCode: extractStandardErrorCode(err),
+            httpStatus: Number.isFinite(Number(err?.httpStatus)) ? Number(err.httpStatus) : null,
             retryable: false,
             at: new Date().toISOString()
           });
@@ -5303,6 +5741,8 @@ async function runPageItemsConcurrently(ctx, itemSpecs, { concurrency = null } =
           title,
           stage: "apply",
           reason,
+          errorCode: extractStandardErrorCode(err),
+          httpStatus: Number.isFinite(Number(err?.httpStatus)) ? Number(err.httpStatus) : null,
           retryable: true,
           at: new Date().toISOString()
         });
@@ -5440,6 +5880,8 @@ async function runSinglePageItem(ctx, { pageId, dbKey, title, relPath, type, ext
         title,
         stage: "apply",
         reason: redactSecrets(err.message, ctx.authCtx),
+        errorCode: extractStandardErrorCode(err),
+        httpStatus: Number.isFinite(Number(err?.httpStatus)) ? Number(err.httpStatus) : null,
         retryable: false,
         at: new Date().toISOString()
       });
@@ -5453,6 +5895,8 @@ async function runSinglePageItem(ctx, { pageId, dbKey, title, relPath, type, ext
       title,
       stage: "apply",
       reason,
+      errorCode: extractStandardErrorCode(err),
+      httpStatus: Number.isFinite(Number(err?.httpStatus)) ? Number(err.httpStatus) : null,
       retryable: true,
       at: new Date().toISOString()
     });
@@ -6744,6 +7188,21 @@ async function cmdRunStep(args) {
     console.log(`  node scripts/migrate.mjs confirm --vault "${vaultPath}" --step ${stepNum}`);
   }
 
+  const isResumeStep = Boolean(
+    args.resume || args.retryFailed || (curStepRec?.completedPageIds && curStepRec.completedPageIds.length > 0)
+  );
+  mergeTelemetryIntoState(state, {
+    client,
+    astStats: ctx.astStats,
+    flushedAst: ctx.flushedAst,
+    isResume: isResumeStep,
+    command: `step:${stepNum}`,
+    nextAction,
+    exitCode,
+    clientHint: detectClientHint(args)
+  });
+  writeState(vaultPath, state);
+
   printStructuredSummary({
     command: "step",
     step: stepNum,
@@ -7080,6 +7539,17 @@ async function cmdRunAll(args) {
         summaryStatus = "partial";
         nextAction = "run_all_partial_offer_retry_failed";
       }
+
+      mergeTelemetryIntoState(state, {
+        client: activeClient,
+        durationSec: (Date.now() - startedAt) / 1000,
+        isResume: Boolean(isMidRunResume || args.resume),
+        command: "run-all",
+        nextAction,
+        exitCode,
+        clientHint: detectClientHint(args)
+      });
+      writeState(vaultPath, state);
 
       printStructuredSummary({
         command: "run-all",
@@ -7756,6 +8226,31 @@ function maskHomePath(p) {
   return normP;
 }
 
+function formatCountMap(obj) {
+  if (!obj || typeof obj !== "object") return "none";
+  const entries = Object.entries(obj)
+    .filter(([, v]) => Number(v) > 0)
+    .sort((a, b) => Number(b[1]) - Number(a[1]) || a[0].localeCompare(b[0]));
+  if (entries.length === 0) return "none";
+  return entries.map(([k, v]) => `${k}: ${v}`).join(", ");
+}
+
+function classifyPendingAssetReason(pa) {
+  if (!pa || typeof pa !== "object") return "other";
+  const err = String(pa.lastError || "");
+  if (/熔断|circuit/i.test(err)) return "circuit_broken";
+  if (/s3.*expir|X-Amz|Request has expired/i.test(err)) return "s3_expired";
+  if (/html_or_error_page|html/i.test(err)) return "html_or_error_page";
+  if (/HTTP\s*403|\b403\b/i.test(err)) return "403";
+  if (/HTTP\s*404|\b404\b/i.test(err)) return "404";
+  if (/HTTP\s*400|\b400\b/i.test(err)) return "400";
+  if (/timeout|ETIMEDOUT|timed out|超时|curl\(28\)/i.test(err)) return "timeout";
+  if (/TLS|SSL|curl\(35\)|curl\(60\)/i.test(err)) return "tls_error";
+  if (/truncated|zero_bytes|magic/i.test(err)) return "truncated_asset";
+  if (pa.circuitTripped === true) return "circuit_broken";
+  return "other";
+}
+
 function collectDiagnoseData(args) {
   const vaultPath = args.vault ? path.resolve(args.vault) : null;
   const vaultExists = Boolean(vaultPath && fs.existsSync(vaultPath));
@@ -7775,15 +8270,27 @@ function collectDiagnoseData(args) {
   const authCtx = loadAuthContext(vaultExists ? vaultPath : process.cwd(), { readOnly: true });
   const localTokenInfo = resolveLocalNtnTokenInMemory(authCtx);
   const proxyDetected = hasProxyEnvHttp();
-  const effectiveTransport =
-    args.transport === "cli"
-      ? "cli"
-      : localTokenInfo.token
-        ? "http2"
-        : "cli";
 
   const vaultCheck = vaultPath ? checkVaultStructure(vaultPath) : null;
   const state = vaultExists ? readState(vaultPath) : null;
+  const telemetry = state?.telemetry && typeof state.telemetry === "object" ? state.telemetry : null;
+
+  const effectiveTransport =
+    args.transport === "cli"
+      ? "cli"
+      : telemetry?.effectiveTransport && telemetry.effectiveTransport !== "unknown"
+        ? telemetry.effectiveTransport
+        : localTokenInfo.token
+          ? "http2"
+          : "cli";
+  const fallbackReason =
+    telemetry?.fallbackReason ||
+    (args.transport === "cli" ? "explicit_cli" : !localTokenInfo.token ? "no_local_token" : "none");
+  const clientHint =
+    (args.client && FEEDBACK_CLIENTS.has(args.client) ? args.client : null) ||
+    (telemetry?.clientHint && telemetry.clientHint !== "unknown" ? telemetry.clientHint : null) ||
+    detectClientHint(args);
+
   const verifyReportPath = vaultExists ? path.join(stateDirPath(vaultPath), "verify-report.json") : null;
   let verifyReport = null;
   if (verifyReportPath && fs.existsSync(verifyReportPath)) {
@@ -7794,19 +8301,117 @@ function collectDiagnoseData(args) {
     }
   }
 
+  // 修复红黄灯计数 Bug：优先读取 redCount / redBlockers.length 与 yellowCount / yellowWarnings.length，向后兼容旧版 errors / warnings
+  const redCount = verifyReport
+    ? typeof verifyReport.redCount === "number"
+      ? verifyReport.redCount
+      : Array.isArray(verifyReport.redBlockers)
+        ? verifyReport.redBlockers.length
+        : Array.isArray(verifyReport.errors)
+          ? verifyReport.errors.length
+          : 0
+    : 0;
+  const yellowCount = verifyReport
+    ? typeof verifyReport.yellowCount === "number"
+      ? verifyReport.yellowCount
+      : Array.isArray(verifyReport.yellowWarnings)
+        ? verifyReport.yellowWarnings.length
+        : Array.isArray(verifyReport.warnings)
+          ? verifyReport.warnings.length
+          : 0
+    : 0;
+
+  // 规则码聚合（兼容无 ruleCounts 的历史 verify-report.json，绝不透传原文中的路径或标题）
+  const ruleCounts = verifyReport
+    ? verifyReport.ruleCounts ||
+      verifyReport.metrics?.ruleCounts ||
+      aggregateVerifyRuleCounts(
+        verifyReport.redBlockers || verifyReport.errors || [],
+        verifyReport.yellowWarnings || verifyReport.warnings || [],
+        verifyReport.metrics || null
+      )
+    : { red: {}, yellow: {} };
+
+  // 发现与映射摘要（严格仅输出标准核心库 key，绝不输出未知自定义库名或根页面标题）
+  const disc = state?.discovery || null;
+  const matchedStandardCoreKeys = disc?.migratableMap
+    ? Object.entries(disc.migratableMap)
+        .filter(([k, arr]) => STANDARD_CORE_DB_KEYS.has(k) && Array.isArray(arr) && arr.length > 0)
+        .map(([k]) => k)
+        .sort()
+    : [];
+  const discoverySummary = disc
+    ? {
+        totalScanned: Number(disc.totalScanned) || 0,
+        migratableCount: Number(disc.migratableCount) || matchedStandardCoreKeys.length,
+        skippedCount: Number(disc.skippedCount ?? (Array.isArray(disc.skipped) ? disc.skipped.length : 0)) || 0,
+        unknownCount: Number(disc.unknownCount ?? (Array.isArray(disc.unknown) ? disc.unknown.length : 0)) || 0,
+        inlineShellsCount: Number(disc.ignoredInlineShellsCount) || 0,
+        matchedStandardCoreKeys,
+        columnWarningsCount: Array.isArray(disc.columnWarnings) ? disc.columnWarnings.length : 0,
+        duplicateWarningsCount: Array.isArray(disc.duplicateWarnings) ? disc.duplicateWarnings.length : 0,
+        fieldOverridesCount: state?.fieldOverrides && typeof state.fieldOverrides === "object"
+          ? Object.values(state.fieldOverrides).reduce(
+              (acc, v) => acc + (v && typeof v === "object" ? Object.keys(v).length : 1),
+              0
+            )
+          : 0
+      }
+    : null;
+
+  // 步骤状态与失败错误码聚合
   const stepSummary = [];
+  const failedErrorCodeCounts = {};
+  let totalFailedItems = 0;
   if (state?.steps) {
     for (let s = 0; s <= 6; s += 1) {
       const rec = state.steps[String(s)];
       if (!rec) continue;
+      const done = rec.completedPageIds?.length ?? rec.itemCount ?? 0;
+      const skipped = rec.skippedPageIds?.length ?? 0;
+      const failed = rec.failedItems?.length ?? 0;
+      const planned = rec.totalPlanned ?? rec.plannedCount ?? done + skipped + failed;
+      totalFailedItems += failed;
+      for (const fi of rec.failedItems || []) {
+        const ec = extractStandardErrorCode(fi);
+        failedErrorCodeCounts[ec] = (failedErrorCodeCounts[ec] || 0) + 1;
+      }
+      const scopePart = s === 4 && rec.appliedScope ? `,scope=${rec.appliedScope}` : "";
       stepSummary.push(
-        `Step${s}:${rec.status || "unknown"}(done=${rec.completedPageIds?.length ?? rec.itemCount ?? 0},failed=${rec.failedItems?.length ?? 0})`
+        `Step${s}:${rec.status || "unknown"}(plan=${planned},done=${done},skip=${skipped},fail=${failed}${scopePart})`
       );
     }
   }
 
-  const pendingAssetsCount = Object.keys(state?.pendingAssets || {}).length;
-  const trippedDomainsCount = Object.keys(state?.trippedAssetDomains || {}).length;
+  // 待补图片与熔断外站域名（私域/非白名单域名统一折算为 [非公开域名] × N）
+  const trippedMap = state?.trippedAssetDomains || {};
+  const trippedHosts = Object.keys(trippedMap);
+  const trippedHostsLowerSet = new Set(trippedHosts.map((h) => h.toLowerCase()));
+  const publicTrippedDomains = [];
+  let privateTrippedDomainsCount = 0;
+  for (const h of trippedHosts) {
+    const lower = h.toLowerCase();
+    if (PUBLIC_ASSET_DOMAIN_WHITELIST.has(lower)) {
+      publicTrippedDomains.push(lower);
+    } else {
+      privateTrippedDomainsCount += 1;
+    }
+  }
+  publicTrippedDomains.sort();
+
+  const pendingEntries = Object.values(state?.pendingAssets || {});
+  const pendingAssetsCount = pendingEntries.length;
+  let pendingRetryableCount = 0;
+  let pendingPermanentCount = 0;
+  const assetFailureReasonCounts = {};
+  for (const pa of pendingEntries) {
+    const h = String(pa.host || getUrlHostname(pa.urlBase || "") || "").toLowerCase();
+    const isPerm = pa.retryable === false || pa.circuitTripped === true || (h && trippedHostsLowerSet.has(h));
+    if (isPerm) pendingPermanentCount += 1;
+    else pendingRetryableCount += 1;
+    const reasonKey = classifyPendingAssetReason(pa);
+    assetFailureReasonCounts[reasonKey] = (assetFailureReasonCounts[reasonKey] || 0) + 1;
+  }
 
   return {
     vaultPath,
@@ -7815,50 +8420,119 @@ function collectDiagnoseData(args) {
     localTokenInfo,
     proxyDetected,
     effectiveTransport,
+    fallbackReason,
+    clientHint,
+    telemetry,
     vaultCheck,
     state,
+    discoverySummary,
     verifyReport,
+    redCount,
+    yellowCount,
+    ruleCounts,
     stepSummary,
+    totalFailedItems,
+    failedErrorCodeCounts,
     pendingAssetsCount,
-    trippedDomainsCount
+    pendingRetryableCount,
+    pendingPermanentCount,
+    assetFailureReasonCounts,
+    trippedDomainsCount: trippedHosts.length,
+    publicTrippedDomains,
+    privateTrippedDomainsCount
   };
+}
+
+function formatDiagnoseFingerprintLines(diag, { bulletPrefix = "", includeVault = true } = {}) {
+  const p = bulletPrefix;
+  const t = diag.telemetry || {};
+  const lines = [];
+
+  const cleanNtnVer = String(diag.ntnVersion || "未安装").replace(/^ntn\s+/i, "");
+  lines.push(`${p}工具版本：v${TOOL_VERSION}`);
+  lines.push(
+    `${p}运行环境：${process.platform}/${process.arch}｜Node v${process.versions.node}｜ntn ${cleanNtnVer}${
+      diag.clientHint && diag.clientHint !== "unknown" ? `｜client=${diag.clientHint}` : ""
+    }`
+  );
+
+  if (includeVault && diag.vaultExists) {
+    lines.push(
+      `${p}网络通道：transport=${diag.effectiveTransport}｜fallback=${diag.fallbackReason}｜tokenSource=${diag.localTokenInfo.source}｜proxyEnv=${diag.proxyDetected ? "yes" : "no"}｜calls(h2/h1/cli)=${Number(t.http2Calls) || 0}/${Number(t.http1Calls) || 0}/${Number(t.cliCalls) || 0}｜429=${Number(t.rateLimit429Count) || 0}｜5xx=${Number(t.serviceUnavailable5xxCount) || 0}｜耗时=${Number(t.totalDurationSec) || 0}s｜续传=${Number(t.resumeCount) || 0}｜lastAction=${t.lastNextAction || "none"}`
+    );
+
+    if (diag.vaultCheck) {
+      lines.push(
+        `${p}目标库结构：FLO.W Core=${diag.vaultCheck.details.flowCoreVersion || "未知"}｜bases=${diag.vaultCheck.details.basesPresent}/${diag.vaultCheck.details.basesExpected}｜nonEmptyVault=${diag.vaultCheck.details.nonEmptyVault}`
+      );
+    }
+
+    if (diag.discoverySummary) {
+      const d = diag.discoverySummary;
+      lines.push(
+        `${p}发现与映射：scanned=${d.totalScanned}｜migratable=${d.migratableCount}｜skipped=${d.skippedCount}｜unknown=${d.unknownCount}｜inlineShells=${d.inlineShellsCount}｜colWarn=${d.columnWarningsCount}｜dupWarn=${d.duplicateWarningsCount}｜overrides=${d.fieldOverridesCount}｜coreKeys=[${d.matchedStandardCoreKeys.join(",")}]`
+      );
+    }
+
+    lines.push(`${p}步骤状态：${diag.stepSummary.length > 0 ? diag.stepSummary.join(" | ") : "无迁移状态记录"}`);
+    if (diag.totalFailedItems > 0) {
+      lines.push(`${p}失败错误码聚合：${formatCountMap(diag.failedErrorCodeCounts)}`);
+    }
+
+    if (diag.verifyReport) {
+      const m = diag.verifyReport.metrics || {};
+      const fwd = m.forwardRelByType || {};
+      const fwdDetail = ["Project", "Task", "Note", "Info"]
+        .map((k) => `${k}:${fwd[k]?.hit ?? 0}/${fwd[k]?.total ?? 0}`)
+        .join(",");
+      lines.push(
+        `${p}源-目标对账：source=${m.sourceRecordCount ?? 0}｜target=${m.targetRecordCount ?? 0}｜skipped=${m.explicitSkippedCount ?? 0}｜failed=${m.failedRecordCount ?? 0}｜unaccounted=${m.unaccountedSourceCount ?? 0}｜对象(area=${m.areaCount ?? 0},note=${m.noteTotal ?? 0},info=${m.infoTotal ?? 0},未分类笔记=${m.noteUncategorized ?? 0},有作者信息=${m.infoWithAuthor ?? 0})｜正向关联=${m.forwardRelHit ?? 0}/${m.forwardRelTotal ?? 0}(${fwdDetail})`
+      );
+      lines.push(
+        `${p}最近体检：verdict=${diag.verifyReport.verdict}｜红灯=${diag.redCount}｜黄灯=${diag.yellowCount}｜对象=${m.checkedObjects ?? 0}｜无源领域上级=${m.i19NoSourceAreaCount ?? 0}｜路由漂移=${m.autoRouteDrifts ?? 0}`
+      );
+      lines.push(
+        `${p}三道门禁明细：领域双写违例=${m.i19ViolationsCount ?? 0}｜留存低/复核=${m.retentionLowDocs ?? 0}/${m.retentionReviewDocs ?? 0}｜截断/无权块页=${m.truncatedPagesCount ?? 0}/${m.inaccessibleBlockPagesCount ?? 0}｜脏标签=${m.dirtyTagDocs ?? 0}｜破表=${m.brokenTableDocs ?? 0}｜过度转义=${m.overEscapeDocs ?? 0}｜S3泄露=${m.s3LeakCount ?? 0}｜坏附件=${m.badAssetsCount ?? 0}｜孤儿附件=${m.orphanAttachmentsCount ?? 0}｜红灯规则码={${formatCountMap(diag.ruleCounts?.red)}}｜黄灯规则码={${formatCountMap(diag.ruleCounts?.yellow)}}`
+      );
+    }
+
+    const ast = t.ast || {};
+    const hasAstStats =
+      TELEMETRY_AST_KEYS.some((k) => Number(ast[k]) > 0) ||
+      Object.values(t.specialBlocks || {}).some((v) => Number(v) > 0);
+    if (hasAstStats) {
+      lines.push(
+        `${p}AST与特殊块：表格=${Number(ast.tablesConverted) || 0}｜清导航=${Number(ast.navBarsRemoved) || 0}｜清按钮=${Number(ast.unknownButtonsDropped) || 0}｜清空壳=${Number(ast.dbShellsRemoved) || 0}｜清模板=${Number(ast.templateCalloutsRemoved) || 0}｜特殊块={${formatCountMap(t.specialBlocks)}}`
+      );
+    }
+
+    const domainParts = [...diag.publicTrippedDomains];
+    if (diag.privateTrippedDomainsCount > 0) {
+      domainParts.push(`[非公开域名] × ${diag.privateTrippedDomainsCount}`);
+    }
+    const domainSummary = domainParts.length > 0 ? domainParts.join(", ") : "none";
+    lines.push(
+      `${p}附件统计：待补图片=${diag.pendingAssetsCount}(可重试=${diag.pendingRetryableCount}/永久或熔断=${diag.pendingPermanentCount})｜失败原因={${formatCountMap(diag.assetFailureReasonCounts)}}｜已熔断外站域名=${diag.trippedDomainsCount}(${domainSummary})`
+    );
+  } else if (!diag.vaultExists) {
+    lines.push(
+      `${p}网络通道：transport=${diag.effectiveTransport}｜fallback=${diag.fallbackReason}｜tokenSource=${diag.localTokenInfo.source}｜proxyEnv=${diag.proxyDetected ? "yes" : "no"}`
+    );
+  }
+
+  return lines.map((line) => sanitizeFeedbackText(line));
 }
 
 function cmdDiagnose(args) {
   const diag = collectDiagnoseData(args);
-  const {
-    vaultPath,
-    ntnVersion,
-    localTokenInfo,
-    proxyDetected,
-    effectiveTransport,
-    vaultCheck,
-    verifyReport,
-    stepSummary,
-    pendingAssetsCount,
-    trippedDomainsCount
-  } = diag;
+  const fingerprintLines = formatDiagnoseFingerprintLines(diag, {
+    bulletPrefix: "",
+    includeVault: diag.vaultExists
+  });
 
-  console.log(`=== FLO.W 迁移脱敏排障摘要（严格只读，零笔记标题，零凭证）===`);
-  console.log(`工具版本：v${TOOL_VERSION}`);
-  console.log(`运行环境：${process.platform}/${process.arch}｜Node v${process.versions.node}｜ntn ${ntnVersion}`);
-  console.log(`网络通道：transport=${effectiveTransport}｜tokenSource=${localTokenInfo.source}｜proxyEnv=${proxyDetected ? "yes" : "no"}`);
-  if (vaultPath && vaultCheck) {
-    console.log(
-      `目标库结构：${maskHomePath(vaultPath)}｜FLO.W Core=${vaultCheck.details.flowCoreVersion || "未知"}｜bases=${vaultCheck.details.basesPresent}/${vaultCheck.details.basesExpected}｜nonEmptyVault=${vaultCheck.details.nonEmptyVault}`
-    );
-  }
-  if (stepSummary.length > 0) {
-    console.log(`步骤状态：${stepSummary.join(" | ")}`);
-  } else {
-    console.log("步骤状态：无迁移状态记录");
-  }
-  console.log(`待补图片计数：${pendingAssetsCount}｜已熔断外站域名数：${trippedDomainsCount}`);
-  if (verifyReport) {
-    const m = verifyReport.metrics || {};
-    console.log(
-      `最近体检：verdict=${verifyReport.verdict}｜红灯=${(verifyReport.errors || []).length}｜黄灯=${(verifyReport.warnings || []).length}｜对象=${m.checkedObjects ?? 0}｜无源领域上级=${m.i19NoSourceAreaCount ?? 0}｜路由漂移=${m.autoRouteDrifts ?? 0}`
-    );
+  console.log("=== FLO.W 迁移脱敏排障摘要（严格只读，零笔记标题，零凭证）===");
+  for (const line of fingerprintLines) {
+    console.log(line);
   }
 
   printStructuredSummary({
@@ -7866,12 +8540,12 @@ function cmdDiagnose(args) {
     status: "ok",
     exitCode: 0,
     counts: {
-      pending_assets: pendingAssetsCount,
-      tripped_domains: trippedDomainsCount,
-      verify_errors: verifyReport ? (verifyReport.errors || []).length : 0,
-      verify_warnings: verifyReport ? (verifyReport.warnings || []).length : 0
+      pending_assets: diag.pendingAssetsCount,
+      tripped_domains: diag.trippedDomainsCount,
+      verify_errors: diag.redCount,
+      verify_warnings: diag.yellowCount
     },
-    extra: `version=${TOOL_VERSION} platform=${process.platform} transport=${effectiveTransport} tokenSource=${localTokenInfo.source}`,
+    extra: `version=${TOOL_VERSION} platform=${process.platform} transport=${diag.effectiveTransport} tokenSource=${diag.localTokenInfo.source}`,
     nextAction: "diagnose_ready_to_share"
   });
   return 0;
@@ -7886,7 +8560,23 @@ function sanitizeFeedbackText(raw) {
   s = s.replace(/[A-Za-z]:\/Users\/[^/\s`"'<>]+/g, "C:/Users/<user>");
   // 2) 屏蔽邮箱地址
   s = s.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[已脱敏邮箱]");
-  // 3) 屏蔽常见密钥 / Token / Bearer / JWT / 键值对凭证
+  // 3) 屏蔽 Notion S3 临时签名链接、Notion 私有/页面链接与敏感查询参数
+  s = s.replace(/https?:\/\/prod-files-secure\.s3\.[^\s`"'<>)\]]+/gi, "[已脱敏附件链接]");
+  s = s.replace(/https?:\/\/(?:www\.|app\.)?notion\.(?:so|site)\/[^\s`"'<>)\]]+/gi, "[已脱敏Notion链接]");
+  s = s.replace(/https?:\/\/[a-zA-Z0-9-]+\.notion\.site[^\s`"'<>)\]]*/gi, "[已脱敏Notion链接]");
+  s = s.replace(
+    /([?&](?:X-Amz-Signature|X-Amz-Credential|X-Amz-Security-Token|token|sig|signature|auth|key)=)[^&\s`"'<>)\]]+/gi,
+    "$1[已脱敏参数]"
+  );
+  // 4) 屏蔽 36 位 UUID 与独立 32 位十六进制 ID（不误伤 64 位 SHA-256 摘要）
+  s = s.replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, "[已脱敏ID]");
+  s = s.replace(/(?<![A-Za-z0-9_])[0-9a-f]{32}(?![A-Za-z0-9_])/gi, "[已脱敏ID]");
+  // 5) 屏蔽私有与组网内网 IP（RFC1918 + CGNAT/Tailscale 100.64.0.0/10）
+  s = s.replace(
+    /\b(?:192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3})(?::\d+)?\b/g,
+    "[已脱敏内网地址]"
+  );
+  // 6) 屏蔽常见密钥 / Token / Bearer / JWT / 键值对凭证
   s = s.replace(
     /(?<![A-Za-z0-9_])(?:ntn|secret|skh|ghp|gho|ghu|ghs|ghr|github_pat|sk|rk|pk)_[A-Za-z0-9_-]{8,}/g,
     "[已脱敏密钥]"
@@ -7898,6 +8588,68 @@ function sanitizeFeedbackText(raw) {
     "$1[已脱敏凭证]"
   );
   return s.trim();
+}
+
+function resolveFeedbackStage(args, diag, kind) {
+  if (args.stage && Object.prototype.hasOwnProperty.call(FEEDBACK_STAGE_LABELS, args.stage)) {
+    return args.stage;
+  }
+  if (kind === "feature") return "other";
+  if (!diag.vaultExists) return "env";
+  if (diag.verifyReport) return "verify";
+  if (diag.pendingAssetsCount > 0 && diag.totalFailedItems === 0) return "assets";
+  if (diag.stepSummary.length > 0) return "run";
+  return "doctor";
+}
+
+function resolveFeedbackIssueType(args, diag, kind, stage) {
+  if (args.issueType && Object.prototype.hasOwnProperty.call(FEEDBACK_ISSUE_TYPE_LABELS, args.issueType)) {
+    return args.issueType;
+  }
+  if (kind === "feature") return "feature";
+  if (stage === "env" || stage === "doctor") return "env";
+  if (stage === "verify" || (diag.verifyReport && (diag.redCount > 0 || diag.yellowCount > 0) && diag.totalFailedItems === 0)) {
+    return "deviation";
+  }
+  return "error";
+}
+
+function resolveFeishuPlatformToolOption(clientHint, platform = process.platform) {
+  const isMac = platform === "darwin";
+  const isWin = platform === "win32";
+  if (clientHint === "workbuddy") {
+    if (isMac) return "macOS · WorkBuddy";
+    if (isWin) return "Windows · WorkBuddy";
+    return "其他组合";
+  }
+  if (clientHint === "codex" || clientHint === "claudian" || clientHint === "claude-code") {
+    if (isMac) return "macOS · Codex / Claudian / Claude Code";
+    if (isWin) return "Windows · Codex / Claudian / Claude Code";
+    return "其他组合";
+  }
+  return "其他组合";
+}
+
+function buildFeishuFormDraftLines({
+  issueTypeLabel,
+  stageLabel,
+  platformToolLabel,
+  cleanTitleNoPrefix,
+  cleanSummary,
+  fingerprintText
+}) {
+  return [
+    `表单地址（免登录可填）：${FEEDBACK_FEISHU_FORM_URL}`,
+    `1. 反馈类型：${issueTypeLabel}`,
+    `2. 卡在哪个阶段：${stageLabel}`,
+    `3. 系统与 AI 工具：${platformToolLabel}`,
+    `4. 简短标题：${cleanTitleNoPrefix}`,
+    `5. 现象简述与共性特征：${cleanSummary}`,
+    "6. 脱敏诊断摘要：",
+    fingerprintText,
+    "7. 截图或附件：选填（如有截图请先遮盖笔记标题、账号与链接）",
+    "8. 联系邮箱（选填）：留空即匿名"
+  ];
 }
 
 function normalizeFeedbackTitle(rawTitle) {
@@ -8000,6 +8752,7 @@ function submitFeedbackViaGh({ title, body, label }) {
 
 function cmdFeedback(args) {
   const rawTitle = String(args.title ?? "").trim();
+  const channel = FEEDBACK_CHANNELS.has(args.channel) ? args.channel : "auto";
   if (!rawTitle) {
     console.error("错误：请通过 --title \"<简短标题>\" 填写反馈标题。");
     printStructuredSummary({
@@ -8007,7 +8760,9 @@ function cmdFeedback(args) {
       status: "error",
       exitCode: 1,
       extraFields: {
+        FEEDBACK_CHANNEL: channel,
         ISSUE_NEW_URL: "none",
+        FEISHU_FORM_URL: FEEDBACK_FEISHU_FORM_URL,
         GH_READY: "false",
         SUBMITTED_URL: "none"
       },
@@ -8019,39 +8774,65 @@ function cmdFeedback(args) {
   const kind = FEEDBACK_KIND_META[args.kind] ? args.kind : "bug";
   const kindMeta = FEEDBACK_KIND_META[kind];
   const finalTitle = sanitizeFeedbackText(normalizeFeedbackTitle(rawTitle));
+  const cleanTitleNoPrefix = finalTitle.replace(/^\[迁移\]\s*/, "").trim() || finalTitle;
   const cleanSummary = sanitizeFeedbackText(args.summary || "") || "（未补充额外现象描述）";
 
   const diag = collectDiagnoseData(args);
-  const envLines = [
-    `- 反馈类型：${kindMeta.zh}（\`${kindMeta.label}\`）`,
-    `- 工具版本：v${TOOL_VERSION}`,
-    `- 操作系统：${process.platform}/${process.arch}`,
-    `- Node.js：v${process.versions.node}`,
-    `- ntn 版本：${diag.ntnVersion}`
-  ];
+  const stageKey = resolveFeedbackStage(args, diag, kind);
+  const issueTypeKey = resolveFeedbackIssueType(args, diag, kind, stageKey);
+  const stageLabel = FEEDBACK_STAGE_LABELS[stageKey];
+  const issueTypeLabel = FEEDBACK_ISSUE_TYPE_LABELS[issueTypeKey];
+  const platformToolLabel = resolveFeishuPlatformToolOption(diag.clientHint);
 
-  if (diag.vaultExists) {
-    envLines.push(
-      `- 网络通道：transport=${diag.effectiveTransport}｜tokenSource=${diag.localTokenInfo.source}｜proxyEnv=${diag.proxyDetected ? "yes" : "no"}`
-    );
-    if (diag.vaultCheck) {
-      envLines.push(
-        `- 目标库结构：FLO.W Core=${diag.vaultCheck.details.flowCoreVersion || "未知"}｜bases=${diag.vaultCheck.details.basesPresent}/${diag.vaultCheck.details.basesExpected}｜nonEmptyVault=${diag.vaultCheck.details.nonEmptyVault}`
-      );
+  const fingerprintBulletLines = formatDiagnoseFingerprintLines(diag, {
+    bulletPrefix: "- ",
+    includeVault: diag.vaultExists
+  });
+  const fingerprintPlainText = formatDiagnoseFingerprintLines(diag, {
+    bulletPrefix: "",
+    includeVault: diag.vaultExists
+  }).join("\n");
+
+  const feishuDraftLines = buildFeishuFormDraftLines({
+    issueTypeLabel,
+    stageLabel,
+    platformToolLabel,
+    cleanTitleNoPrefix,
+    cleanSummary,
+    fingerprintText: fingerprintPlainText
+  });
+
+  // 仅走免登录飞书表单通道：不探测也不调用 gh
+  if (channel === "feishu") {
+    console.log("=== FLO.W 迁移工具免登录飞书表单脱敏反馈草稿 ===");
+    console.log(`免登录表单地址：${FEEDBACK_FEISHU_FORM_URL}`);
+    console.log("\n--- FEISHU_FORM_DRAFT_BEGIN ---");
+    for (const line of feishuDraftLines) {
+      console.log(line);
     }
-    envLines.push(
-      `- 步骤状态：${diag.stepSummary.length > 0 ? diag.stepSummary.join(" | ") : "无迁移状态记录"}`
-    );
-    envLines.push(
-      `- 附件统计：待补图片=${diag.pendingAssetsCount}｜已熔断外站域名=${diag.trippedDomainsCount}`
-    );
-    if (diag.verifyReport) {
-      const m = diag.verifyReport.metrics || {};
-      envLines.push(
-        `- 最近体检：verdict=${diag.verifyReport.verdict}｜红灯=${(diag.verifyReport.errors || []).length}｜黄灯=${(diag.verifyReport.warnings || []).length}｜对象=${m.checkedObjects ?? 0}｜无源领域上级=${m.i19NoSourceAreaCount ?? 0}｜路由漂移=${m.autoRouteDrifts ?? 0}`
-      );
-    }
+    console.log("--- FEISHU_FORM_DRAFT_END ---");
+    printStructuredSummary({
+      command: "feedback",
+      status: "ok",
+      exitCode: 0,
+      extra: `version=${TOOL_VERSION} channel=feishu kind=${kind} stage=${stageKey} issueType=${issueTypeKey} vaultIncluded=${diag.vaultExists}`,
+      extraFields: {
+        FEEDBACK_CHANNEL: "feishu",
+        ISSUE_NEW_URL: "none",
+        FEISHU_FORM_URL: FEEDBACK_FEISHU_FORM_URL,
+        GH_READY: "false",
+        SUBMITTED_URL: "none"
+      },
+      nextAction: "feedback_feishu_form_ready"
+    });
+    return 0;
   }
+
+  const envLines = [
+    `- 反馈类型：${kindMeta.zh}（\`${kindMeta.label}\`）｜${issueTypeLabel}`,
+    `- 阶段与工具：${stageLabel}｜${platformToolLabel}`,
+    ...fingerprintBulletLines
+  ];
 
   const rawBody = [
     "### 问题描述 / 建议内容",
@@ -8081,6 +8862,15 @@ function cmdFeedback(args) {
     console.log("提示：正文较长，预填链接已精简尾部，打开页面后可直接粘贴上方完整草稿。");
   }
 
+  if (channel === "auto") {
+    console.log("\n=== 备选通道：免登录飞书表单（无 GitHub 账号或不便访问时可直接复制粘贴）===");
+    console.log("\n--- FEISHU_FORM_DRAFT_BEGIN ---");
+    for (const line of feishuDraftLines) {
+      console.log(line);
+    }
+    console.log("--- FEISHU_FORM_DRAFT_END ---");
+  }
+
   // 安全硬门禁：只传 --submit 未传 --confirmed 时坚决拒绝外发
   if (args.submit && !args.confirmed) {
     console.error("\n已拦截提交：调用 --submit 必须先向用户展示上方脱敏草稿并获得明确同意，再同时传入 --submit --confirmed。");
@@ -8088,9 +8878,11 @@ function cmdFeedback(args) {
       command: "feedback",
       status: "blocked",
       exitCode: 2,
-      extra: `version=${TOOL_VERSION} repo=${FEEDBACK_GITHUB_REPO} kind=${kind} vaultIncluded=${diag.vaultExists}`,
+      extra: `version=${TOOL_VERSION} repo=${FEEDBACK_GITHUB_REPO} channel=${channel} kind=${kind} vaultIncluded=${diag.vaultExists}`,
       extraFields: {
+        FEEDBACK_CHANNEL: channel,
         ISSUE_NEW_URL: prefillUrl,
+        FEISHU_FORM_URL: FEEDBACK_FEISHU_FORM_URL,
         GH_READY: String(ghReady),
         SUBMITTED_URL: "none"
       },
@@ -8101,14 +8893,16 @@ function cmdFeedback(args) {
 
   if (args.submit && args.confirmed) {
     if (!ghReady) {
-      console.log("\n本机未安装或未登录 gh CLI，未执行自动提交；请直接打开上方一键预填链接在浏览器中提交。");
+      console.log("\n本机未安装或未登录 gh CLI，未执行自动提交；请直接打开上方一键预填链接或使用免登录飞书表单提交。");
       printStructuredSummary({
         command: "feedback",
         status: "ok",
         exitCode: 0,
-        extra: `version=${TOOL_VERSION} repo=${FEEDBACK_GITHUB_REPO} kind=${kind} vaultIncluded=${diag.vaultExists}`,
+        extra: `version=${TOOL_VERSION} repo=${FEEDBACK_GITHUB_REPO} channel=${channel} kind=${kind} vaultIncluded=${diag.vaultExists}`,
         extraFields: {
+          FEEDBACK_CHANNEL: channel,
           ISSUE_NEW_URL: prefillUrl,
+          FEISHU_FORM_URL: FEEDBACK_FEISHU_FORM_URL,
           GH_READY: "false",
           SUBMITTED_URL: "none"
         },
@@ -8124,9 +8918,11 @@ function cmdFeedback(args) {
         command: "feedback",
         status: "ok",
         exitCode: 0,
-        extra: `version=${TOOL_VERSION} repo=${FEEDBACK_GITHUB_REPO} kind=${kind} vaultIncluded=${diag.vaultExists}`,
+        extra: `version=${TOOL_VERSION} repo=${FEEDBACK_GITHUB_REPO} channel=${channel} kind=${kind} vaultIncluded=${diag.vaultExists}`,
         extraFields: {
+          FEEDBACK_CHANNEL: channel,
           ISSUE_NEW_URL: prefillUrl,
+          FEISHU_FORM_URL: FEEDBACK_FEISHU_FORM_URL,
           GH_READY: "true",
           SUBMITTED_URL: sub.url
         },
@@ -8135,14 +8931,16 @@ function cmdFeedback(args) {
       return 0;
     }
 
-    console.error(`\ngh 自动提交未成功（${sub.error || "未知原因"}），请改用上方一键预填链接在浏览器提交。`);
+    console.error(`\ngh 自动提交未成功（${sub.error || "未知原因"}），请改用上方一键预填链接或免登录飞书表单提交。`);
     printStructuredSummary({
       command: "feedback",
       status: "warn",
       exitCode: 0,
-      extra: `version=${TOOL_VERSION} repo=${FEEDBACK_GITHUB_REPO} kind=${kind} vaultIncluded=${diag.vaultExists}`,
+      extra: `version=${TOOL_VERSION} repo=${FEEDBACK_GITHUB_REPO} channel=${channel} kind=${kind} vaultIncluded=${diag.vaultExists}`,
       extraFields: {
+        FEEDBACK_CHANNEL: channel,
         ISSUE_NEW_URL: prefillUrl,
+        FEISHU_FORM_URL: FEEDBACK_FEISHU_FORM_URL,
         GH_READY: "true",
         SUBMITTED_URL: "none"
       },
@@ -8155,9 +8953,11 @@ function cmdFeedback(args) {
     command: "feedback",
     status: "ok",
     exitCode: 0,
-    extra: `version=${TOOL_VERSION} repo=${FEEDBACK_GITHUB_REPO} kind=${kind} vaultIncluded=${diag.vaultExists}`,
+    extra: `version=${TOOL_VERSION} repo=${FEEDBACK_GITHUB_REPO} channel=${channel} kind=${kind} vaultIncluded=${diag.vaultExists}`,
     extraFields: {
+      FEEDBACK_CHANNEL: channel,
       ISSUE_NEW_URL: prefillUrl,
+      FEISHU_FORM_URL: FEEDBACK_FEISHU_FORM_URL,
       GH_READY: String(ghReady),
       SUBMITTED_URL: "none"
     },
@@ -8257,6 +9057,30 @@ function cmdVerify(args) {
   printVerifyOutput(res, { quietHeader: Boolean(args.quietHeader), vaultPath, logFile: res.logFile });
 
   const exitCode = res.exitCode;
+  const verifyNextAction =
+    res.verdict === "PASS_CLEAN"
+      ? "verify_all_passed"
+      : res.verdict === "PASS_WITH_WARNINGS"
+        ? res.metrics.pendingPlaceholderCount > 0
+          ? "verify_ok_with_pending_assets"
+          : "verify_ok_with_warnings"
+        : "verify_failed_inspect_log";
+
+  try {
+    const existingState = readState(vaultPath);
+    if (existingState) {
+      mergeTelemetryIntoState(existingState, {
+        command: "verify",
+        nextAction: verifyNextAction,
+        exitCode,
+        clientHint: detectClientHint(args)
+      });
+      writeState(vaultPath, existingState);
+    }
+  } catch {
+    // ignore telemetry write error
+  }
+
   if (!args.quietHeader) {
     printVerifyVerdictBlockV3(res);
     printStructuredSummary({
@@ -8279,14 +9103,7 @@ function cmdVerify(args) {
         warnings: res.warnings.length
       },
       logFile: res.logFile,
-      nextAction:
-        res.verdict === "PASS_CLEAN"
-          ? "verify_all_passed"
-          : res.verdict === "PASS_WITH_WARNINGS"
-            ? res.metrics.pendingPlaceholderCount > 0
-              ? "verify_ok_with_pending_assets"
-              : "verify_ok_with_warnings"
-            : "verify_failed_inspect_log"
+      nextAction: verifyNextAction
     });
   }
   return exitCode;

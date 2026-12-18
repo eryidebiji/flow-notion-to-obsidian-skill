@@ -45,6 +45,158 @@ const NOTION_URL_RE = /https?:\/\/(?:www\.|app\.)?(?:notion\.so|notion\.com|[a-z
 const OVER_ESCAPE_NON_TABLE_RE = /\\(\[|\]|\||\*|_|\.|~)/g;
 const OVER_ESCAPE_TABLE_RE = /\\(\[|\]|\*|_|\.|~)/g;
 
+/**
+ * 纯静态规则码归类器：将 verify-v3 的红黄灯原文（兼容历史未含 ruleCounts 的旧版 verify-report.json）
+ * 严格折叠为纯机器规则码，绝不透传原文中的任何路径、文件名或对象标题。
+ */
+export function classifyVerifyRuleCode(line, severity = "red") {
+  const s = String(line ?? "").trim();
+  if (!s) return severity === "yellow" ? "GATE_OTHER_WARNING" : "GATE_OTHER_BLOCKER";
+
+  // 门禁 C
+  if (/门禁\s*C\s*失败.*(?:缺少|无法解析)\s*FLOW\s*自动路由规则/i.test(s)) {
+    return "GATE_C_AUTOROUTE_MISSING";
+  }
+  if (/门禁\s*C（自动路由漂移）/.test(s)) {
+    return "GATE_C_AUTOROUTE_DRIFT";
+  }
+
+  // 门禁 B
+  if (/门禁\s*B（附件缺失）/.test(s)) {
+    return "GATE_B_ASSET_MISSING";
+  }
+  if (/门禁\s*B（附件(?:损坏\/假图|魔数错位)）/.test(s)) {
+    return "GATE_B_ASSET_CORRUPT";
+  }
+  if (/门禁\s*B（附件嵌入语法错误）/.test(s)) {
+    return "GATE_B_ASSET_EMBED_SYNTAX";
+  }
+  if (/门禁\s*B（S3\s*链接泄露）/.test(s)) {
+    return "GATE_B_S3_LEAK";
+  }
+  if (/门禁\s*B（正文脏标签）/.test(s)) {
+    if (/<\/?(?:table|tr|td|th|colgroup|col)\b/i.test(s)) {
+      return "GATE_B_BROKEN_TABLE";
+    }
+    return "GATE_B_DIRTY_TAG";
+  }
+  if (/表格格式异常|门禁\s*B（表格/.test(s)) {
+    return "GATE_B_BROKEN_TABLE";
+  }
+  if (/门禁\s*B（过度转义）/.test(s)) {
+    return "GATE_B_OVER_ESCAPE";
+  }
+  if (/门禁\s*B（(?:数据库空壳链残留|已迁残链未重写)）/.test(s)) {
+    return "GATE_B_DB_SHELL_LINK";
+  }
+  if (/未被正文引用的多余文件/.test(s)) {
+    return "GATE_B_ORPHAN_ATTACHMENT";
+  }
+  if (/外站图床图片因原站失效或防盗链限制|无需重试/.test(s)) {
+    return "GATE_B_PENDING_ASSET_PERMANENT";
+  }
+  if (/偶发网络超时暂未下载|可稍后运行补图命令|暂未下载/.test(s)) {
+    return "GATE_B_PENDING_ASSET_RETRYABLE";
+  }
+
+  // 门禁 A
+  if (/门禁\s*A（记录缺失）/.test(s)) {
+    return "GATE_A_RECORD_MISSING";
+  }
+  if (/门禁\s*A（源-目标记录数漏迁）/.test(s)) {
+    return "GATE_A_SOURCE_UNACCOUNTED";
+  }
+  if (/门禁\s*A（OB\s*原生字段遗漏）/.test(s)) {
+    return "GATE_A_NATIVE_FIELD_GAP";
+  }
+  if (/门禁\s*A（正文留存率过低）/.test(s)) {
+    return "GATE_A_RETENTION_LOW";
+  }
+  if (/门禁\s*A（正文留存提醒）/.test(s)) {
+    return "GATE_A_RETENTION_REVIEW";
+  }
+  if (/超长页面触发原平台截断|truncated:\s*true/i.test(s)) {
+    return "GATE_A_TRUNCATED_PAGE";
+  }
+  if (/无权访问或已删除的引用子块|object_not_found|restricted_resource/i.test(s)) {
+    return "GATE_A_INACCESSIBLE_BLOCK";
+  }
+  if (/跨目录同名歧义/.test(s)) {
+    return "GATE_A_DUPLICATE_BASENAME";
+  }
+  if (/违反关联领域直接双写要求/.test(s)) {
+    return "GATE_A_AREA_DIRECT_LINK_MISSING";
+  }
+  if (/在原\s*Notion\s*本身未选归属领域|本身未选归属领域/.test(s)) {
+    return "GATE_A_NO_SOURCE_AREA";
+  }
+  if (/缺少「笔记类型」/.test(s)) {
+    return "GATE_A_NOTE_UNCATEGORIZED";
+  }
+  if (/门禁\s*A（正向关联命中率不达标）/.test(s)) {
+    return "GATE_A_FORWARD_REL_MISSED";
+  }
+
+  // 门禁 A Schema 契约类
+  if (
+    /缺少有效\s*YAML\s*frontmatter|YAML\s*双链未用双引号包裹|包含禁止的非标字段|缺少合法的\s*ISO|FLO\.W\s*必须是\s*YAML\s*列表|计划开始.*晚于.*计划结束|Area\s*的\s*Status|Area\s*本体|缺少领域成员视图页|内嵌\s*Base\s*缺少必需|Status\s*必须为单元素列表|专题\s*Project\s*缺少|周期笔记必须位于|周期起始日期.*未对齐|Info\s*严禁写入分字段|封面字段必须为纯相对路径|评分必须为\s*1–5\s*整数|「作者」覆盖率为\s*0%/i.test(
+      s
+    )
+  ) {
+    return "GATE_A_SCHEMA_CONTRACT";
+  }
+
+  // 门禁 C 基础库结构类（checkVaultStructure 错误/告警）
+  if (
+    /\.obsidian|目标路径|目标目录|压缩包|\.base|FLO\.W\s*Core|不是有效的|缺少必需|缺少目录|缺少文件|flow-core/i.test(
+      s
+    )
+  ) {
+    return "GATE_C_VAULT_STRUCTURE";
+  }
+
+  return severity === "yellow" ? "GATE_OTHER_WARNING" : "GATE_OTHER_BLOCKER";
+}
+
+/**
+ * 聚合红黄灯规则码计数（严格零原文、零路径、零标题）。
+ * 对单行汇总型告警（如无源领域上级、未分类笔记、待补图片等）优先采用 metrics 中真实对象计数。
+ */
+export function aggregateVerifyRuleCounts(redBlockers = [], yellowWarnings = [], metrics = null) {
+  const red = {};
+  const yellow = {};
+
+  for (const line of Array.isArray(redBlockers) ? redBlockers : []) {
+    const code = classifyVerifyRuleCode(line, "red");
+    red[code] = (red[code] || 0) + 1;
+  }
+
+  if (metrics && Number(metrics.brokenTableDocs) > 0 && !red.GATE_B_BROKEN_TABLE) {
+    red.GATE_B_BROKEN_TABLE = Number(metrics.brokenTableDocs);
+  }
+
+  const yellowMetricOverrides = {
+    GATE_A_NO_SOURCE_AREA: Number(metrics?.i19NoSourceAreaCount) || 0,
+    GATE_A_NOTE_UNCATEGORIZED: Number(metrics?.noteUncategorized) || 0,
+    GATE_B_PENDING_ASSET_PERMANENT: Number(metrics?.pendingTrippedOrPermanentCount) || 0,
+    GATE_B_PENDING_ASSET_RETRYABLE: Number(metrics?.pendingRetryableCount) || 0,
+    GATE_A_TRUNCATED_PAGE: Number(metrics?.truncatedPagesCount) || 0,
+    GATE_A_INACCESSIBLE_BLOCK: Number(metrics?.inaccessibleBlockPagesCount) || 0,
+    GATE_B_ORPHAN_ATTACHMENT: Number(metrics?.orphanAttachmentsCount) || 0
+  };
+
+  for (const line of Array.isArray(yellowWarnings) ? yellowWarnings : []) {
+    const code = classifyVerifyRuleCode(line, "yellow");
+    if (yellowMetricOverrides[code] > 0) {
+      yellow[code] = yellowMetricOverrides[code];
+    } else {
+      yellow[code] = (yellow[code] || 0) + 1;
+    }
+  }
+
+  return { red, yellow };
+}
+
 function extractWikilinkTargets(val) {
   const items = Array.isArray(val) ? val : val ? [val] : [];
   const targets = [];
@@ -1258,6 +1410,9 @@ export function runVerifyV3(
     forwardRelByType
   };
 
+  const ruleCounts = aggregateVerifyRuleCounts(redBlockers, yellowWarnings, metrics);
+  metrics.ruleCounts = ruleCounts;
+
   const allLog = [...redBlockers.map((e) => `[RED] ${e}`), ...yellowWarnings.map((w) => `[YELLOW] ${w}`)];
   const logFile =
     writeReport && allLog.length > 0 && fs.existsSync(stateDirPath(vaultPath))
@@ -1275,6 +1430,7 @@ export function runVerifyV3(
     obsidianOpenUri,
     errors: redBlockers,
     warnings: yellowWarnings,
+    ruleCounts,
     logFile,
     reportFile: "none",
     metrics
@@ -1289,7 +1445,7 @@ export function runVerifyV3(
       const tmp = `${reportPath}.tmp.${process.pid}.${Date.now()}`;
       const reportPayload = {
         version: "verify-v3",
-        toolVersion: "0.0.4",
+        toolVersion: "0.0.5",
         generatedAt: new Date().toISOString(),
         vaultPath: path.resolve(vaultPath),
         verdict: result.verdict,
@@ -1299,6 +1455,7 @@ export function runVerifyV3(
         obsidianOpenUri: result.obsidianOpenUri,
         redCount: redBlockers.length,
         yellowCount: yellowWarnings.length,
+        ruleCounts,
         metrics,
         redBlockers,
         yellowWarnings,

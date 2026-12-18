@@ -1,6 +1,6 @@
 # FLO.W Notion 迁移助手（flow-notion-to-obsidian）
 
-适用于 **WorkBuddy**、**Codex**、**Claude Code**、**Claudian** 与 **Cursor** 的 [FLO.W Obsidian](https://21obsidian.com) 官方 Notion 迁移助手 Skill（当前为 `v0.0.4`）。基于官方 Notion CLI（`ntn`）与只读 HTTP/2 接口，支持 Notion 免费版与付费版全套餐，全程只读读取原数据，绝不修改或删除原 Notion 里的任何内容。
+适用于 **WorkBuddy**、**Codex**、**Claude Code**、**Claudian** 与 **Cursor** 的 [FLO.W Obsidian](https://21obsidian.com) 官方 Notion 迁移助手 Skill（当前为 `v0.0.5`）。基于官方 Notion CLI（`ntn`）与只读 HTTP/2 接口，支持 Notion 免费版与付费版全套餐，全程只读读取原数据，绝不修改或删除原 Notion 里的任何内容。
 
 > [!WARNING]
 > **使用前必读（模型建议、插件底线与目标库提醒）**
@@ -75,6 +75,9 @@ git clone https://github.com/eryidebiji/flow-notion-to-obsidian-skill.git
 
 ---
 
-## 四、问题反馈
+## 四、问题反馈（GitHub Issue ＋ 免登录飞书表单）
 
-迁移过程中遇到异常、结果不符合预期或有改进建议，可以直接让助手运行内置脱敏反馈命令生成预填草稿与链接，也可以前往官方反馈仓库 [eryidebiji/flow-core-issues](https://github.com/eryidebiji/flow-core-issues/issues) 提交 Issue（标题建议带 `[迁移]` 前缀）。
+迁移过程中遇到异常、搬完结果不符合预期或有改进建议，可以直接让助手运行内置脱敏反馈命令生成预填草稿与填写模板（提交前助手会按「卡在哪一步与已试动作 / 预期与实际 / 共性结构或网络特征 / 隐私自检」4 项清单归纳，预览确认后再提交）：
+
+- **GitHub Issue（有 GitHub 账号推荐）**：[eryidebiji/flow-core-issues](https://github.com/eryidebiji/flow-core-issues/issues)（标题自动带 `[迁移]` 前缀）
+- **免登录飞书表单（无 GitHub 账号或不便访问时）**：[在线反馈表单](https://h9ttbgjzk5.feishu.cn/share/base/shrcn8nGhIy6nWVRHPxQq8dheuf)（免登录可填，可匿名提交）

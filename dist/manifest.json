@@ -1,10 +1,10 @@
 {
   "skill_name": "flow-notion-to-obsidian",
   "display_name": "FLO.W Notion 迁移助手",
-  "version": "0.0.4",
-  "updated_at": "2026-12-18T14:51:26+08:00",
-  "summary": "FLO.W Notion 迁移助手 v0.0.4（GitHub 与 SkillHub 双渠道统一对齐，只读迁移至 FLO.W Obsidian 1.0.40+，支持搬前逐卡确认、非空库保护、断点续跑、历史时间恢复、三态体检与脱敏 Issue 反馈）",
-  "content_hash": "e3b6c0a89ab91373",
+  "version": "0.0.5",
+  "updated_at": "2026-12-18T15:44:37+08:00",
+  "summary": "FLO.W Notion 迁移助手 v0.0.5（GitHub 与 SkillHub 双渠道统一对齐，只读迁移至 FLO.W Obsidian 1.0.40+，支持搬前逐卡确认、非空库保护、断点续跑、历史时间恢复、三态体检与 GitHub/飞书表单双通道脱敏反馈）",
+  "content_hash": "dc58c4af6e8814a7",
   "update_source": {
     "provider": "github",
     "repo": "eryidebiji/flow-notion-to-obsidian-skill",
@@ -24,8 +24,9 @@
   "feedback_source": {
     "github_repo": "eryidebiji/flow-core-issues",
     "github_issues_enabled": true,
+    "feishu_form_url": "https://h9ttbgjzk5.feishu.cn/share/base/shrcn8nGhIy6nWVRHPxQq8dheuf",
     "title_prefix": "[迁移]"
   },
-  "zip_sha256": "782ce4142cf040616b17eaa1e2b26615e2e686d4ac8b776752fa1bc8f5765d52",
-  "zip_bytes": 185433
+  "zip_sha256": "adfe55d0d1b12dc5fb1abe7c855c4823e13e7037400b7a63c63ee8d3c829bac1",
+  "zip_bytes": 198536
 }

@@ -1,6 +1,6 @@
 {
   "name": "flow-notion-to-obsidian",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "releaseDate": "2026-12-18",
   "targetVaultVersion": "1.0.40+",
   "notionApiVersion": "2026-12-01",
@@ -15,15 +15,15 @@
   "runtimeFileCount": 12,
   "files": {
     "README.md": {
-      "sha256": "4e5482630ea956269bce42bf28947a82c02139c11c535ba6e481f62f5a9ad6ac",
-      "bytes": 10703
+      "sha256": "d10530a1f8c57ca68ad40fb28aff5d2cbf63fe72131abac375b951b9723a0ed5",
+      "bytes": 11630
     },
     "SKILL.md": {
-      "sha256": "baa65bfb336ec0b5bcd58e8f002f0ca156cec9fddac3270ea8efdaa5287762f9",
-      "bytes": 9765
+      "sha256": "2cb70caca4d889cb68150b01f6f67a7120d860f4fd09672306fd990acef78751",
+      "bytes": 10177
     },
     "references/flow-notion-architecture-guide.md": {
-      "sha256": "b352ac7845c8f4e01aa2799b2e8742a6248512f7df3e7ece66281d8d1e5739ae",
+      "sha256": "f596c3afa540f7d6a4dd58dd055d7c7e394be9d49f7b779e1a2574e8f767b4a3",
       "bytes": 5364
     },
     "references/notion-schema-baseline.json": {
@@ -31,36 +31,36 @@
       "bytes": 77936
     },
     "references/obsidian-1-0-40-contract.md": {
-      "sha256": "b37cabe99eece274b5f7a23948be4454c4d7ea086033c3ab01d0d3f8ebcd2d2b",
+      "sha256": "03f512d26a405e7df93ee2d3ef51b397c4a9b3ff0d282d66d8f7a7df0300c093",
       "bytes": 5539
     },
     "references/preflight-cards-and-setup.md": {
-      "sha256": "11e746289f7e6d08172477ad3a87e0671788300c36d7b195d3141815be164861",
-      "bytes": 23207
+      "sha256": "cf0e99f0e2e98e9c3b168dbda2cb250b0477bfa03cc5e5c994e8407e4032cbb2",
+      "bytes": 25146
     },
     "scripts/lib/asset-pipeline.mjs": {
       "sha256": "cb75989555a27b2112e7fcc3e37ccf8e9afba318899871c0d95c6746f0437f8d",
       "bytes": 32242
     },
     "scripts/lib/ast-renderer.mjs": {
-      "sha256": "6f068acc8e22573fbd9f40af4592056177db5cbf8ad11ac8407c6c341f61b831",
-      "bytes": 54635
+      "sha256": "ff90e527add7c533e21520dccdd2d9282208781431026ca7cd2fe0bb258f6f16",
+      "bytes": 55387
     },
     "scripts/lib/http-client.mjs": {
-      "sha256": "14c6e6119c80da355b2e3bd9fe1d09546a46bcd6051350bde5e5f83b949ef1d4",
-      "bytes": 31018
+      "sha256": "16887713cf53ce2f3d97e2e85d1216849994076481c8b76da743707cd8adb1ed",
+      "bytes": 31238
     },
     "scripts/lib/schema-engine.mjs": {
       "sha256": "6eb971599113e408a93774261c27bc6127ebaa1e1ed401295b670bf2f9e9fcfc",
       "bytes": 44731
     },
     "scripts/lib/verify-v3.mjs": {
-      "sha256": "6bd3d935ab28a53290d97e12b1643a0aa54012d5840beb6c354636dfa80930ea",
-      "bytes": 59997
+      "sha256": "e7a1212b13741696442c762db519ed9187f1a3f1a0d43fce5eeb4a0e0835060b",
+      "bytes": 65968
     },
     "scripts/migrate.mjs": {
-      "sha256": "9eb82b7d9eee778a1583e0e9917cf920eb92da28a99b29ba1c95044d125e2d4f",
-      "bytes": 320046
+      "sha256": "c39725be4e8dd9d45e715c17855b3176575f6750aa87a131c93de154c3ff06d6",
+      "bytes": 354144
     }
   }
 }

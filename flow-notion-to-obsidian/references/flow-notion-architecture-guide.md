@@ -1,6 +1,6 @@
-# FLO.W Notion 架构与双边映射指引（v0.0.4）
+# FLO.W Notion 架构与双边映射指引（v0.0.5）
 
-本指引面向从 **FLO.W Notion（基础版 Basic / 早期专业版 / 进阶版 Max / 简繁英三语）** 迁往 **FLO.W Obsidian（1.0.40 及以上）** 的迁移流程（对应工具版本 `v0.0.4`），帮助迁移脚本与 AI 准确理解双边概念映射，避免把 Notion 的旧惯性带进 Obsidian。
+本指引面向从 **FLO.W Notion（基础版 Basic / 早期专业版 / 进阶版 Max / 简繁英三语）** 迁往 **FLO.W Obsidian（1.0.40 及以上）** 的迁移流程（对应工具版本 `v0.0.5`），帮助迁移脚本与 AI 准确理解双边概念映射，避免把 Notion 的旧惯性带进 Obsidian。
 
 ## 一、FLO.W Notion 35 库分类总览
 

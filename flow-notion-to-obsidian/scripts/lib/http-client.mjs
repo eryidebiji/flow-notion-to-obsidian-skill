@@ -423,7 +423,14 @@ export class NotionHttp2Transport {
     this._h2Failed = false;
     this._httpAgent = new http.Agent({ keepAlive: true, maxSockets: 8 });
     this._httpsAgent = new https.Agent({ keepAlive: true, maxSockets: 8 });
-    this.stats = { apiCalls: 0, retries: 0, h2Calls: 0, h1Calls: 0 };
+    this.stats = {
+      apiCalls: 0,
+      retries: 0,
+      h2Calls: 0,
+      h1Calls: 0,
+      rateLimit429Count: 0,
+      serviceUnavailable5xxCount: 0
+    };
   }
 
   hasToken() {
@@ -823,6 +830,7 @@ export class NotionHttp2Transport {
 
       // 429 / 529 限流与过载：尊重 Retry-After 并自适应降档至 1.8 req/s
       if (resp.status === 429 || resp.status === 529 || code === "rate_limited" || code === "service_overload") {
+        this.stats.rateLimit429Count += 1;
         const raMs = parseRetryAfterHeader(resp.headers, parsed);
         const baseMs = raMs !== null ? raMs : Math.min(30_000, 1000 * Math.pow(2, attempt));
         const waitMs = Math.max(10, Math.round((baseMs + Math.random() * 250) * retryScale));
@@ -840,12 +848,15 @@ export class NotionHttp2Transport {
       }
 
       // 5xx 服务端瞬时错误重试
-      if (resp.status >= 500 && attempt < maxRetries) {
-        attempt += 1;
-        this.stats.retries += 1;
-        const waitMs = Math.max(10, Math.round((Math.min(30_000, 1000 * Math.pow(2, attempt - 1)) + Math.random() * 250) * retryScale));
-        await sleepMs(waitMs);
-        continue;
+      if (resp.status >= 500) {
+        this.stats.serviceUnavailable5xxCount += 1;
+        if (attempt < maxRetries) {
+          attempt += 1;
+          this.stats.retries += 1;
+          const waitMs = Math.max(10, Math.round((Math.min(30_000, 1000 * Math.pow(2, attempt - 1)) + Math.random() * 250) * retryScale));
+          await sleepMs(waitMs);
+          continue;
+        }
       }
 
       // 非重试错误分类（与 CLI 分类器对齐）

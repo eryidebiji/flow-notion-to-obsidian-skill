@@ -1,6 +1,6 @@
-# FLO.W Obsidian 1.0.40+ 迁移契约速查（v0.0.4）
+# FLO.W Obsidian 1.0.40+ 迁移契约速查（v0.0.5）
 
-本契约逐字对齐 `FLO.W Obsidian 1.0.40+` 母本库规范（23 个 `.base`、`FLOW 自动路由规则.json`、`.obsidian/types.json`、`.obsidian/app.json`，对应工具版本 `v0.0.4`），所有迁移输出与 `verify` 体检必须 100% 遵守。
+本契约逐字对齐 `FLO.W Obsidian 1.0.40+` 母本库规范（23 个 `.base`、`FLOW 自动路由规则.json`、`.obsidian/types.json`、`.obsidian/app.json`，对应工具版本 `v0.0.5`），所有迁移输出与 `verify` 体检必须 100% 遵守。
 
 ## 一、目录与 23 个 `.base` 硬契约
 

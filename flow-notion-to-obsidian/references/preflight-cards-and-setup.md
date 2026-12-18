@@ -1,4 +1,4 @@
-# FLO.W Notion → Obsidian 搬前确认卡、环境准备与异常指引（v0.0.4）
+# FLO.W Notion → Obsidian 搬前确认卡、环境准备与异常指引（v0.0.5）
 
 本参考文档是 `flow-notion-to-obsidian` 技能的完整交互与操作手册，适用于所有支持本技能的 AI 客户端（WorkBuddy、Claude Code、Cursor、Antigravity、Trae、Windsurf、Codex、OpenCode 等），推荐优先使用 **Opus 5.5**、**Astra 6.3**（国内/开源模型 **DeepSeek-V4.1-Flash** 或 **DeepSeek-V4-Pro**）。WorkBuddy 用户可在左侧「专家·技能·连接器」→ 顶部「技能」→ 下方子页签「SkillHub」安装本技能，在左侧「专家·技能·连接器」→ 顶部「技能」→ 右上角「已安装」中查看与升级。在引导搬前确认、处理非空库提醒、协助准备环境、处理异常或进行搬后收尾时，按对应章节直接执行，使用日常、平等、清晰的中文表达与用户沟通。
 
@@ -247,14 +247,21 @@ node "<本技能绝对目录>/scripts/migrate.mjs" <子命令> ...
    - 执行前向用户说明一句：**清理只会删掉隐藏的搬家临时缓存，不会动任何一篇笔记或图片；清理之后就不再保留「一键撤回」和「补图队列」记录。**
 3. **不满意一键全撤回**：
    - 如用户想把本次搬入的内容全部撤回重来，后台执行 `rollback --vault "<目标库>" --all`，按 6→0 倒序精准移除本次迁入的笔记、附件与缓存（如搬进了非空库，原有旧笔记会被自动保护、完好保留）。
-4. **遇到问题或有建议：通过 GitHub Issue 提交脱敏反馈**：
-   - 统一反馈仓库：`https://github.com/eryidebiji/flow-core-issues`（标题自动带 `[迁移]` 前缀，问题默认标 `bug`，功能或体验建议标 `feature`）。
-   - **标准流程（先预览、再确认、绝不暗发）**：
-     1. 当用户遇到无法自行解决的异常、搬运结果不符合预期或提出改进建议时，先温和询问用户是否愿意整理一条 GitHub Issue 反馈。
-     2. 用户同意后，后台先执行**只读预览命令**（不带 `--submit`；如果还没建库或在环境安装阶段卡住，可省略 `--vault`）：
-        - `feedback [--vault "<目标库>"] --title "<简短标题>" [--summary "<现象或建议>"] [--kind bug|feature]`
-        - 命令会自动附带脱敏后的环境与迁移诊断摘要，并输出完整草稿与浏览器一键预填链接 `https://github.com/eryidebiji/flow-core-issues/issues/new?...`。
-     3. **先将标题、脱敏草稿和一键预填链接完整展示给用户确认**：
-        - 用户可直接点击一键预填链接在浏览器里检查并提交；
-        - 若脚本摘要提示 `GH_READY: true`（本机已安装并登录 `gh` CLI），可顺带询问「要不要我直接帮你提交这条 Issue？」——只有在用户明确同意后，才在后台执行带 `--submit --confirmed` 的命令直发，并把返回的 Issue 链接发给用户。
-   - **渠道分工**：邮箱仅用于订单售后，迁移工具的异常排查与功能建议统一走 GitHub Issue，不主动引导用户发邮件提需求。
+4. **遇到问题或有建议：双通道脱敏反馈（GitHub Issue ＋ 免登录飞书表单）**：
+   - **双通道分流**：
+     - **GitHub Issue（有 GitHub 账号或本机 `gh` 环境推荐）**：`https://github.com/eryidebiji/flow-core-issues`（标题自动带 `[迁移]` 前缀，问题默认标 `bug`，功能或体验建议标 `feature`）。
+     - **免登录飞书表单（无 GitHub 账号或不便访问 GitHub 时）**：`https://h9ttbgjzk5.feishu.cn/share/base/shrcn8nGhIy6nWVRHPxQq8dheuf`（免登录可填，匿名提交）。
+   - **AI 4 项归纳清单（无论走哪条通道，展示草稿给用户确认前必须逐项归纳）**：
+     1. **卡在哪一步与已经尝试过的动作**：说明具体卡在环境安装、盘点、哪一步搬运、图片补齐还是搬后核对，以及已经试过的操作；
+     2. **预期结果与实际表现**：一句话对比本来期望发生什么、实际看到了什么；
+     3. **AI 归纳的共性结构或网络特征**：例如 Notion 里包含哪些特殊块、是否改过列名、是否遇到限流或代理自动降级等；
+     4. **隐私红线自检**：确认草稿与截图已剔除笔记标题、正文摘录、真实库名、Notion 链接、Token 与本机用户名（严禁在最终发出的草稿正文里附加多余的隐私自证口号，底部只保留脚本自动生成的版本标识）。
+   - **标准流程（先归纳预览、再确认、绝不暗发）**：
+     1. 当用户遇到无法自行解决的异常、搬运结果不符合预期或提出改进建议时，先温和询问用户更方便走 **GitHub Issue** 还是**免登录飞书表单**。
+     2. 用户同意后，先按上方 4 项清单归纳好 `--summary`，后台执行**只读预览命令**（不带 `--submit`；如果还没建库或在环境安装阶段卡住，可省略 `--vault`）：
+        - `feedback [--vault "<目标库>"] --title "<简短标题>" [--summary "<按4项清单归纳的现象与特征>"] [--kind bug|feature] [--channel auto|github|feishu] [--stage env|doctor|run|verify|assets|other] [--client workbuddy|codex|claudian|claude-code|cursor|cli|other] [--issue-type error|deviation|env|feature]`
+        - 默认 `--channel auto` 会同时输出 GitHub Issue 脱敏草稿＋一键预填链接，以及免登录飞书表单 8 道题可直接复制粘贴的填写模板（第 2 题阶段选项对应：`env`→`装环境与 ntn 登录`、`doctor`→`体检与盘点清单`、`run`→`搬运中（含限流或断网）`、`verify`→`终检红黄灯或开库`、`assets`→`补图或撤回`、`other`→`其他或功能建议`）；若用户没有 GitHub 或不便访问，直接加 `--channel feishu` 聚焦免登录飞书表单（不调用 `gh`）。
+     3. **先将脱敏草稿与对应入口完整展示给用户确认**：
+        - 走 GitHub Issue：用户可直接点一键预填链接在浏览器检查提交；若脚本摘要提示 `GH_READY: true`，可顺带询问「要不要我直接帮你提交这条 Issue？」——只有在用户明确同意后，才加 `--submit --confirmed` 直发并回传 Issue 链接。
+        - 走免登录飞书表单：直接把免登录表单地址和按 8 道题排好的脱敏内容交给用户复制粘贴提交（提醒第 7 题如附截图先遮盖笔记标题、账号与链接，第 8 题留空即匿名）。
+   - **渠道分工**：邮箱仅用于订单售后，迁移工具的异常排查与功能建议统一走 GitHub Issue 或免登录飞书表单，不主动引导用户发邮件提需求。

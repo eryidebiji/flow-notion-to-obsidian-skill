@@ -839,6 +839,19 @@ function stripFlowSyncedNavBlockquotes(text, stats, protectedStore = null) {
   return out.join("\n");
 }
 
+function recordSpecialBlock(stats, blockType) {
+  if (!stats || !blockType) return;
+  if (!stats.specialBlocks || typeof stats.specialBlocks !== "object") {
+    stats.specialBlocks = {};
+  }
+  const key = String(blockType)
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, "_")
+    .slice(0, 40) || "unsupported";
+  stats.specialBlocks[key] = (stats.specialBlocks[key] || 0) + 1;
+}
+
 function renderAst(root, renderCtx) {
   const { notionIdMap, knownDatabaseIds, mediaSlots, stats, protectedStore } = renderCtx;
 
@@ -939,6 +952,7 @@ function renderAst(root, renderCtx) {
       case "columns":
       case "column":
       case "tabs": {
+        if (tag === "columns") recordSpecialBlock(stats, "columns");
         const inner = renderChildren(node.children, state).trim();
         return inner ? `\n\n${inner}\n\n` : "";
       }
@@ -952,6 +966,7 @@ function renderAst(root, renderCtx) {
           stats.navBarsRemoved = (stats.navBarsRemoved || 0) + 1;
           return "";
         }
+        recordSpecialBlock(stats, "synced_block");
         return `\n\n${inner}\n\n`;
       }
 
@@ -1101,6 +1116,7 @@ function renderAst(root, renderCtx) {
 
       case "table": {
         if (hasTableSpan(node)) {
+          recordSpecialBlock(stats, "merged_table");
           // 含 colspan / rowspan 时保留最小干净 HTML 表格，单元格内节点仍递归渲染
           const rows = collectTableRows(node);
           if (rows.length === 0) return "";
@@ -1141,6 +1157,7 @@ function renderAst(root, renderCtx) {
         return renderChildren(node.children, state);
 
       case "meeting-notes": {
+        recordSpecialBlock(stats, "meeting_notes");
         const inner = renderChildren(node.children, state).trim();
         if (!inner) return "";
         const lines = inner.split("\n");
@@ -1228,6 +1245,7 @@ function renderAst(root, renderCtx) {
           return "";
         }
         const label = alt || "unsupported";
+        recordSpecialBlock(stats, label);
         return `\n\n> （原 Notion 包含暂不支持的特殊块：${label}，可回原页面查看）\n<!-- Notion 暂不支持的块：${label} -->\n\n`;
       }
 
@@ -1480,6 +1498,7 @@ export function buildKnownDatabaseIdSet(state) {
 export function renderNotionMarkdownSync(rawMd, { notionIdMap = {}, knownDatabaseIds = new Set(), mediaResolver = null } = {}) {
   const stats = {
     tablesConverted: 0,
+    navBarsRemoved: 0,
     dbShellsRemoved: 0,
     emptyShellCalloutsRemoved: 0,
     mixedShellCalloutsPreserved: 0,
@@ -1490,7 +1509,8 @@ export function renderNotionMarkdownSync(rawMd, { notionIdMap = {}, knownDatabas
     notionLinksRewritten: 0,
     dbLinksCleaned: 0,
     externalNotionLinksKept: 0,
-    unknownButtonsDropped: 0
+    unknownButtonsDropped: 0,
+    specialBlocks: {}
   };
 
   if (!rawMd || !String(rawMd).trim()) {
@@ -1550,6 +1570,7 @@ export async function renderNotionMarkdownAsync(
 ) {
   const stats = {
     tablesConverted: 0,
+    navBarsRemoved: 0,
     dbShellsRemoved: 0,
     emptyShellCalloutsRemoved: 0,
     mixedShellCalloutsPreserved: 0,
@@ -1560,7 +1581,8 @@ export async function renderNotionMarkdownAsync(
     notionLinksRewritten: 0,
     dbLinksCleaned: 0,
     externalNotionLinksKept: 0,
-    unknownButtonsDropped: 0
+    unknownButtonsDropped: 0,
+    specialBlocks: {}
   };
 
   if (!rawMd || !String(rawMd).trim()) {

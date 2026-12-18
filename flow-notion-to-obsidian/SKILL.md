@@ -4,7 +4,7 @@ slug: flow-notion-to-obsidian
 displayName: FLO.W Notion 迁移助手
 display_name: FLO.W Notion 迁移助手
 display_name_en: FLO.W Notion to Obsidian Migration
-version: 0.0.4
+version: 0.0.5
 summary: 将 FLO.W Notion 笔记库只读迁移到 FLO.W Obsidian 1.0.40+，支持搬前逐卡确认、一键搬运、历史时间恢复与自动体检。
 description: FLO.W Notion 到 FLO.W Obsidian 官方只读迁移助手。仅在用户主动调用 /flow-notion-to-obsidian 或明确要求将 FLO.W Notion 迁移到 FLO.W Obsidian 时触发；全程纯只读原 Notion，支持搬前 6 项逐卡确认、非空库保护、单进程一键迁移、断点续传、按域熔断、一键撤回与自动体检。
 description_zh: 面向 FLO.W Notion 用户的官方纯只读迁移助手，支持搬前逐卡确认、非空库二次保护、一键全量迁移、断点续传、历史修改时间恢复与三态体检。受限于不同 AI 模型能力，开搬前请先核对盘点清单；严禁修改 .obsidian/plugins/flow-core/ 插件本体，优先推荐 Opus 5.5、Astra 6.3（国内/开源模型 DeepSeek-V4.1-Flash 或 DeepSeek-V4-Pro）。
@@ -14,7 +14,7 @@ tags: [Obsidian, Notion, FLO.W, 迁移工具, 知识管理]
 examples_zh: ["请用 flow-notion-to-obsidian 帮我把 FLO.W Notion 迁移到 FLO.W Obsidian", "我想把 Notion 里的 FLO.W 笔记库搬到 Obsidian，先帮我检查准备情况", "帮我把之前跳过的历史已完成任务也补搬到 Obsidian 备用库"]
 ---
 
-# FLO.W Notion → Obsidian 一键迁移规范（v0.0.4）
+# FLO.W Notion → Obsidian 一键迁移规范（v0.0.5）
 
 > **使用前必读**：开搬前请先核对盘点清单再确认执行；任何情况下都**严禁修改 `.obsidian/plugins/flow-core/` 插件本体**。推荐 **Opus 5.5**、**Astra 6.3**（国内/开源模型 **DeepSeek-V4.1-Flash** 或 **DeepSeek-V4-Pro**）；升级技能请在 WorkBuddy 左侧「专家·技能·连接器」→ 顶部「技能」→ 右上角「已安装」点「更新」。
 
@@ -50,7 +50,7 @@ examples_zh: ["请用 flow-notion-to-obsidian 帮我把 FLO.W Notion 迁移到 F
    - 再跑 `discover --vault "<路径>" --root-page "<链接>" --dry-run`：误给主页/单表/无权按 **A5** 指路；否则用 4–5 行日常中文列出锁定页面、6 类待搬核心库、跳过留在 Notion 的库数量，确认任务范围并请回复「开始搬吧」。【停！】
 3. **确认后一键全跑 ＋ 收尾**：
    - 后台跑：`run-all --vault "<路径>" --root-page "<链接>" --scope <active|recent|all>`（非空库确认加 `--allow-non-empty`；改名列加 `--field-map '<JSON>'`；断网重跑自动续搬；扩大范围传 `--scope all` 自动增量补搬）。
-   - 搬完按铁律 5 原样输出 `USER_MESSAGE` 并条件开库；按 **A6** 提醒检查满意后可「清理搬家缓存」，遇疑难或建议可走 GitHub Issue 脱敏反馈。
+   - 搬完按铁律 5 原样输出 `USER_MESSAGE` 并条件开库；按 **A6** 提醒检查满意后可「清理搬家缓存」，遇疑难或建议可走 GitHub Issue 或免登录飞书表单脱敏反馈。
 
 ## 可选谨慎模式（仅当用户主动说「我想一步步确认」时启用）
 
@@ -59,13 +59,13 @@ examples_zh: ["请用 flow-notion-to-obsidian 帮我把 FLO.W Notion 迁移到 F
 ## 异常处理路由与反馈通道（严禁贴原始报错）
 
 - 全部 11 类 `NEXT_ACTION`（`auth_missing_guide_ntn_login`、`env_missing_fix_prereqs`、`network_proxy_error_retry_or_cli`、`auth_identity_mismatch_use_cli`、`non_empty_vault_confirm_backup`、`vault_is_zip_unzip_first`、`vault_invalid_ask_correct_folder`、`wrong_root_page_suggest_core_data`、`root_is_single_database_ask_parent`、`root_page_inaccessible_check_auth`、`obsidian_running_ask_quit`）及断网续搬、部分成功、改名列确认，统一查 `references/preflight-cards-and-setup.md` **A4 / A5**。
-- **问题与建议反馈（GitHub Issue）**：遇到无法解决的异常、搬运结果不符预期或用户提建议时，主动询问是否提交 **GitHub Issue**（`eryidebiji/flow-core-issues`，标题自动带 `[迁移]`）。用户同意后先运行 `feedback`（不带 `--submit`）展示脱敏草稿与一键预填链接，确认后再发（本机已登录 `gh` 且用户明确同意时可带 `--submit --confirmed` 直发；绝不未经预览直接外发，也不引导去邮箱提需求，详见 **A6 第 4 节**）。
+- **双通道脱敏反馈（GitHub Issue ＋ 免登录飞书表单）**：遇疑难、偏差或建议时，优先问是否提交 **GitHub Issue**（`eryidebiji/flow-core-issues`，带 `[迁移]`）；无 GitHub 或不便访问时走免登录飞书表单（`https://h9ttbgjzk5.feishu.cn/share/base/shrcn8nGhIy6nWVRHPxQq8dheuf`，加 `--channel feishu`）。展示草稿前必按 4 项归纳：① 卡在哪步与已试动作；② 预期与实际；③ 共性结构/网络特征（特殊块、改名列、限流/降级）；④ 隐私自检（剔除标题、正文、库名、Notion 链接、Token、用户名）。先跑 `feedback` 预览确认后再发（本机已登 `gh` 且同意可 `--submit --confirmed`；详见 **A6 §4**，不引流邮箱、不加多余隐私口号）。
 
 ## 内部命令速查（仅 AI 后台执行，严禁发给用户）
 
 脚本绝对路径：`node "<本技能 SKILL.md 所在目录>/scripts/migrate.mjs"`（绝不假设当前目录为技能目录）
 - 版本与体检：`--version` ｜ `doctor --vault "<库>" [--allow-non-empty]` ｜ `status --vault "<库>"` ｜ `verify --vault "<库>"` ｜ `diagnose --vault "<库>"`
-- 反馈：`feedback [--vault "<库>"] --title "<标题>" [--summary "<现象>"] [--kind bug|feature] [--submit --confirmed]`
+- 反馈：`feedback [--vault "<库>"] --title "<标题>" [--summary "<现象>"] [--kind bug|feature] [--channel auto|github|feishu] [--stage env|doctor|run|verify|assets|other] [--client <工具>] [--issue-type error|deviation|env|feature] [--submit --confirmed]`
 - 盘点：`discover --vault "<库>" --root-page "<链>" --dry-run` / `--apply`（可选 `--field-map '<JSON>'` / `--transport cli` / `--allow-non-empty`）
 - **默认一键全跑**：`run-all --vault "<库>" --root-page "<链>" --scope <active|recent|all>`（可选 `--since YYYY-MM-DD` / `--allow-non-empty` / `--field-map '<JSON>'` / `--transport cli` / `--resume`）
 - 谨慎分步与补图：`step <1..6> --vault "<库>" --dry-run` / `--apply`（可选 `--limit 5` / `--retry-failed`）｜ `confirm --vault "<库>" --step <0..6>` ｜ `retry-assets --vault "<库>" [--step <1..6>]`
